@@ -1571,7 +1571,7 @@
           <li class="card step-card dark">
             <div class="number" aria-hidden="true">02</div>
             <h3>Request, then pay.</h3>
-            <p>Ask for up to 7 days. Once the owner accepts, pay the rent plus 13% HST through Stripe, and the owner's
+            <p>Ask for up to 7 days. Once the owner accepts, pay the rent through Stripe, and the owner's
               deposit is held on your card.</p>
           </li>
           <li class="card step-card">
@@ -1651,7 +1651,7 @@
 
           <div class="card calc">
             <h3 id="calc-title">What you'd keep</h3>
-            <p class="calc-sub">Zoink's commission drops as your daily price goes up.</p>
+            <p class="calc-sub">Zoink takes a flat 15% of the rent. Nothing else comes out.</p>
             <form class="calc-inputs" id="earnForm" onsubmit="return false">
               <div class="field">
                 <label for="earnRate">Daily price</label>
@@ -1676,11 +1676,11 @@
             </form>
             <dl class="calc-lines" aria-live="polite">
               <div><dt>Rent</dt><dd id="earnRent">$54.00</dd></div>
-              <div><dt>Zoink commission (<span id="earnPct">15%</span>)</dt><dd id="earnFee">−$8.10</dd></div>
+              <div><dt>Zoink commission (15%)</dt><dd id="earnFee">−$8.10</dd></div>
               <div class="total"><dt>You keep</dt><dd id="earnKeep">$45.90</dd></div>
             </dl>
-            <p class="calc-note">15% up to $20/day, 12.5% up to $50/day, 10% above that. Renters pay 13% HST on top,
-              which doesn't come out of your payout. Your exact payout is shown in the app before you accept.</p>
+            <p class="calc-note">15% of the rent, with a $2 minimum per rental. Your exact payout is shown in the app
+              before you accept.</p>
           </div>
         </div>
       </section>
@@ -1703,12 +1703,12 @@
           </div>
           <div class="stacked">
             <div class="card stat-card">
-              <strong>Rent + HST.</strong>
-              <p>That's all a renter pays. No service fee, no protection fee. The deposit is a hold, not a charge.</p>
+              <strong>Just the rent.</strong>
+              <p>That's all a renter pays. No tax added, no service fee, no protection fee. The deposit is a hold, not a charge.</p>
             </div>
             <div class="card stat-card">
               <strong>Plans changed?</strong>
-              <p>Either side can cancel free before the rental starts. The rent, HST and deposit hold are all released.
+              <p>Either side can cancel free before the rental starts. The rent and deposit hold are both released.
               </p>
             </div>
           </div>
@@ -1749,7 +1749,7 @@
             <details class="faq-item">
               <summary>What does a renter pay?<svg class="i" aria-hidden="true"><use href="#i-chevron-down"></use></svg></summary>
               <div class="faq-body">
-                <p>The rental price plus 13% HST. There's no service fee and no protection fee. The owner's deposit is
+                <p>Just the rental price. No tax is added, and there's no service fee or protection fee. The owner's deposit is
                   held on your card on top of that, but it isn't charged unless a damage claim against it is approved.
                 </p>
               </div>
@@ -1876,27 +1876,20 @@
       document.body.appendChild(script);
     })();
 
-    // Earnings estimate: mirrors the commission tiers in the Terms (section 10.3).
+    // Earnings estimate: mirrors the commission in the Terms (section 10.3) and
+    // packages/shared/src/commission.ts: 15% half-up, $2 minimum, capped at the rent.
     (function () {
       var rateInput = document.getElementById("earnRate");
       var daysInput = document.getElementById("earnDays");
       var money = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD", currencyDisplay: "narrowSymbol" });
 
-      // Percent, not fraction, so the label never shows float noise.
-      function commissionPct(daily) {
-        if (daily <= 20) return 15;
-        if (daily <= 50) return 12.5;
-        return 10;
-      }
 
       function update() {
         var daily = Math.max(0, Number(rateInput.value) || 0);
         var days = Number(daysInput.value) || 1;
         var rentCents = Math.round(daily * 100) * days;
-        var pct = commissionPct(daily);
-        var feeCents = Math.round(rentCents * pct / 100);
+        var feeCents = rentCents > 0 ? Math.min(rentCents, Math.max(200, Math.floor((rentCents * 1500 + 5000) / 10000))) : 0;
         document.getElementById("earnRent").textContent = money.format(rentCents / 100);
-        document.getElementById("earnPct").textContent = pct + "%";
         document.getElementById("earnFee").textContent = "−" + money.format(feeCents / 100);
         document.getElementById("earnKeep").textContent = money.format((rentCents - feeCents) / 100);
       }

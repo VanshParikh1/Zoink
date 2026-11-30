@@ -4,7 +4,7 @@
 
 Zoink helps university students rent useful things from nearby students instead of buying items they only need temporarily — cameras, speakers, tools, sports gear, event equipment — with verification, messaging, payments, deposit protection, and a photo-verified handoff built into the rental flow.
 
-The project is in pre-launch. The marketplace, the full booking → pay → handoff → payout lifecycle, messaging with real per-user read tracking, reviews, push notifications, Stripe Connect onboarding, an optional separately-authorized security deposit with pilot deposit rules, 13% HST, flat 15% commission ($2 minimum), a dispute-filing/resolution flow (renter/owner + admin), abuse reporting and user blocking, rate limiting, error tracking, and a neobrutalist app-wide design system are all implemented. A six-phase quality pass (correctness, security, backend and frontend performance, reliability/UX) and a launch-prep pass (commission, deposit rules, payment gate on pickup, store docs) have landed on `main`. Remaining work: the device/Stripe test-key checks in [`docs/morning-test-plan.md`](docs/morning-test-plan.md), the owner-only steps in [`docs/launch-checklist.md`](docs/launch-checklist.md), production deployment, and store submission.
+The project is in pre-launch. The marketplace, the full booking → pay → handoff → payout lifecycle, messaging with real per-user read tracking, reviews, push notifications, Stripe Connect onboarding, an optional separately-authorized security deposit with pilot deposit rules, no sales tax, flat 15% commission ($2 minimum), a dispute-filing/resolution flow (renter/owner + admin), abuse reporting and user blocking, rate limiting, error tracking, and a neobrutalist app-wide design system are all implemented. A six-phase quality pass (correctness, security, backend and frontend performance, reliability/UX) and a launch-prep pass (commission, deposit rules, payment gate on pickup, store docs) have landed on `main`. Remaining work: the device/Stripe test-key checks in [`docs/morning-test-plan.md`](docs/morning-test-plan.md), the owner-only steps in [`docs/launch-checklist.md`](docs/launch-checklist.md), production deployment, and store submission.
 
 ### Docs
 
@@ -64,9 +64,9 @@ The project is in pre-launch. The marketplace, the full booking → pay → hand
 
 **Pricing**
 
-- **13% Ontario HST** on the rental price only — not the deposit (a hold, not a sale) and not insurance. Charged on top of what the renter pays; never subtracted before commission/payout, so it has no effect on owner earnings. Snapshotted as `Booking.hstAmount` at request time. There is no per-listing jurisdiction field yet, so it applies to every booking. (`HST_RATE` is a hardcoded constant in `paymentService.ts`, not an env var.)
+- **No HST or other sales tax is charged** (decision D-2). The renter pays the rental price and nothing else. `quoteRental()` in `packages/shared/src/pricing.ts` always returns `hstAmount: 0`; the `Booking.hstAmount` column stays only because bookings made before D-2 may hold a non-zero amount. `dropUnchargedHst` in `bookingService.ts` zeroes it on any such booking that hasn't been paid yet, and the Pay and booking-detail screens show an HST line only when it's non-zero.
 - **Flat platform commission**: 15% of the rental subtotal, minimum $2.00 per rental, never more than the subtotal (so on a rental under $2 the owner keeps $0); owner-side only (no renter fee), never on deposits. Computed once at request time in integer cents, rounded half-up, and snapshotted; `ownerPayout = totalPrice − commission`. Booking detail shows "minimum $2" when the minimum applied. (`COMMISSION_RATE` / `COMMISSION_MIN_CENTS` in `packages/shared/src/commission.ts`; `PLATFORM_COMMISSION_RATE` is no longer used. Bookings made under the old daily-rate tiers keep their snapshotted numbers.)
-- **No insurance, damage-protection, or protection fee is offered**, per terms.md §12. The renter is never charged anything beyond rental price, HST, and the (held, not charged) deposit. Dormant `insuranceFee` / `insuranceOptIn` plumbing remains in the schema but is fully disabled: `insuranceOptIn` is forced `false`, `calculateInsuranceFee()` short-circuits to `0`, and `booking.schema.ts` rejects any attempt to set it. The `INSURANCE_RATE` / `MIN_INSURANCE_FEE` / `MAX_INSURANCE_FEE` env vars are unused.
+- **No insurance, damage-protection, or protection fee is offered**, per terms.md §12. The renter is never charged anything beyond the rental price and the (held, not charged) deposit. Dormant `insuranceFee` / `insuranceOptIn` plumbing remains in the schema but is fully disabled: `insuranceOptIn` is forced `false`, `calculateInsuranceFee()` short-circuits to `0`, and `booking.schema.ts` rejects any attempt to set it. The `INSURANCE_RATE` / `MIN_INSURANCE_FEE` / `MAX_INSURANCE_FEE` env vars are unused.
 
 **Security deposit lifecycle** (`Booking.depositStatus`: `AUTHORIZED` / `CAPTURED` / `RELEASED`)
 
@@ -202,7 +202,7 @@ User roles (`User.role`, carried in the JWT): `USER`, `ADMIN`
 
 - `Booking.version` drives optimistic locking; booking mutations and handoff taps run inside Prisma transactions with a `version`-guarded `updateMany`.
 - Owner acceptance requires a Stripe account with **payouts enabled** (`DEV_STRIPE_ACCOUNT_ID` bypasses full onboarding in dev/beta; never in `production`).
-- Payment services: `backend/src/services/paymentService.ts` (rental + deposit PaymentIntents, capture/cancel/refund, transfers, commission/HST/insurance math, Connect onboarding/status).
+- Payment services: `backend/src/services/paymentService.ts` (rental + deposit PaymentIntents, capture/cancel/refund, transfers, commission/insurance math, Connect onboarding/status).
 - Handoff: `backend/src/services/handoffService.ts`.
 - Disputes: `backend/src/services/disputeService.ts`. Reports: `backend/src/services/reportService.ts`.
 - Stripe webhooks: `backend/src/middleware/controllers/stripeWebhookController.ts`.
@@ -400,7 +400,7 @@ SENTRY_DSN=
 - `DEV_STRIPE_ACCOUNT_ID` — dev/beta owner-payout account override. In `.env.test` it must be a real, fully-onboarded (`payouts_enabled: true`) Stripe Express test-mode Connect account id; the accept/payout integration tests call the live Connect API against it and fail fast if it's unset.
 - `STRIPE_CONNECT_RETURN_URL` / `STRIPE_CONNECT_REFRESH_URL` — **required**. Must be `http://localhost…` or `https://…` pointing at the backend's `/stripe-return` / `/stripe-refresh` pages (e.g. `<ngrok-url>/stripe-return`), not the `zoink://` scheme (Stripe rejects it). Missing/invalid → hard error, no fallback.
 - `DEPOSIT_HOLD_HOURS` — delay before an undisputed deposit is auto-released (`releaseDueDeposits`).
-- `HST_RATE` (0.13) and the commission (`COMMISSION_RATE`, `COMMISSION_MIN_CENTS`) are **hardcoded in `@zoink/shared`**, not env vars. `PLATFORM_COMMISSION_RATE` is no longer read.
+- The commission (`COMMISSION_RATE`, `COMMISSION_MIN_CENTS`) is **hardcoded in `@zoink/shared`**, not env vars. `PLATFORM_COMMISSION_RATE` is no longer read.
 - `SENTRY_DSN` — backend error tracking (`instrument.ts`); blank or `NODE_ENV=test` skips Sentry entirely.
 - `EXPO_ACCESS_TOKEN` — optional Expo push access token.
 
@@ -552,7 +552,7 @@ No lint/format scripts are configured.
 | 9 | Push notifications and UI polish | Done |
 | 10 | Stripe Connect onboarding, real payment UX, active rentals | Done |
 | 11 | Admin/disputes + abuse reports (backend + frontend), integration tests, hardening | Done — rate limiting, helmet, Sentry, Zod validation in place; a follow-up security pass added fail-closed Stripe webhook verification, DB-backed authorization (no stale-JWT admin), and response scrubbing on the dispute/handoff endpoints; admin-role grant still CLI-only |
-| 12 | Booking-flow rework (`CONFIRMED` + Pay screen), separate deposit PaymentIntent, HST, commission (tiered, later flat 15%) | Done |
+| 12 | Booking-flow rework (`CONFIRMED` + Pay screen), separate deposit PaymentIntent, HST (later removed, D-2), commission (tiered, later flat 15%) | Done |
 | 13 | App-wide neobrutalist design system | Done |
 | 14 | Quality hardening: correctness, security, backend + frontend performance, reliability/UX ([report](docs/hardening-report.md)) | Done |
 | 15 | Launch prep: flat 15% commission, deposit rules, payment gate on pickup, university domains, dependency fixes, store docs ([log](docs/overnight-log.md)) | Done — device + Stripe test-key checks pending |

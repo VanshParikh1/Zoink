@@ -7,7 +7,7 @@ export const TERMS_VERSION = '1.0'
 export const TERMS_TEXT = `# Zoink — Terms of Service
 
 **Effective date:** September 8, 2026
-**Last updated:** November 2, 2026
+**Last updated:** November 30, 2026
 
 ---
 
@@ -98,7 +98,7 @@ We may remove any listing, at any time, without notice, if we believe it breaks 
 
 ## 7. Booking an item (Renters)
 
-When you request a booking, you are making an offer to rent on the terms shown at checkout: the dates, the daily price, the total price, the applicable taxes, and the security deposit amount.
+When you request a booking, you are making an offer to rent on the terms shown at checkout: the dates, the daily price, the total price, and the security deposit amount.
 
 A rental contract forms when the Owner accepts your request and payment is successfully authorized. At that point you agree to:
 
@@ -120,7 +120,7 @@ Failing to return an item by the agreed return time may result in additional cha
 
 ## 9. Cancellations
 
-**Either party may cancel a confirmed booking at any time before the rental start time, in the app, at no cost.** The Renter is refunded in full — the rental price, the HST, and the security deposit hold are all released. No fee is charged to either side.
+**Either party may cancel a confirmed booking at any time before the rental start time, in the app, at no cost.** The Renter is refunded in full — the rental price and the security deposit hold are both released. No fee is charged to either side.
 
 Once the rental start time has passed, the booking is no longer cancellable. If the Renter does not collect the item, the rental is treated as having gone ahead and the normal rules apply.
 
@@ -136,9 +136,7 @@ All payments, deposit authorizations, and payouts are handled by **Stripe**. Zoi
 
 ### 10.2 What a Renter pays
 
-A Renter pays the rental price for the booked dates, plus **13% HST**. That is all. **There is no separate service fee charged to Renters, and there is no protection or insurance fee.**
-
-HST is charged on the rental price only. It is not charged on the security deposit, which is a hold rather than a sale.
+A Renter pays the rental price for the booked dates. That is all. **No sales tax is added, there is no separate service fee charged to Renters, and there is no protection or insurance fee.**
 
 Separately, if the Owner set one, a **security deposit** in the amount set by the Owner is authorized (held) against the Renter's payment method when the Renter pays. A deposit hold is not a charge, but it does reduce your available credit until it is released. Because a card hold only lasts a limited time, a booking with a security deposit can be **at most 3 days** long, and the Renter can pay for it **no earlier than 24 hours before the rental starts**. The handoff at pickup cannot go ahead until the Renter's payment, including any deposit hold, has gone through.
 
@@ -158,7 +156,7 @@ We may delay or withhold a payout while a dispute, a suspected fraud review, or 
 
 ### 10.5 Taxes
 
-Rental prices are shown before tax, with 13% HST added at checkout. As an Owner, you are responsible for determining and meeting your own tax obligations on rental income, including whether you are required to register for and collect HST.
+Zoink does not add HST or any other sales tax at checkout; the rental price is the full amount the Renter pays. As an Owner, you are responsible for determining and meeting your own tax obligations on rental income, including whether you are required to register for and collect HST.
 
 ### 10.6 Changing fees
 
