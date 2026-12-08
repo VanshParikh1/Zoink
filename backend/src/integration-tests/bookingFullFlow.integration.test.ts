@@ -200,11 +200,11 @@ describe('full new booking flow, end-to-end', () => {
       const Stripe = require('stripe')
       const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: '2025-04-30.basil' })
       const paymentIntent = await stripe.paymentIntents.retrieve(withIntent.stripePaymentIntentId!)
-      // toCents(100 totalPrice + 0 insuranceFee + 0 hstAmount) = 10000 — the
-      // deposit is not part of this PaymentIntent's authorized amount.
-      // If this were wrongly recomputed from the changed $999/day listing, it
-      // would be 499500 instead — nowhere close.
-      assert.equal(paymentIntent.amount, 10000, 'Stripe should have been charged the ORIGINAL snapshotted rental amount, not a recomputed one')
+      // $100 rent + $7.50 service fee = 10750 — the deposit is not part of
+      // this PaymentIntent's authorized amount. If this were wrongly
+      // recomputed from the changed $999/day listing, it would be about 537000
+      // instead — nowhere close.
+      assert.equal(paymentIntent.amount, 10750, 'Stripe should have been charged the ORIGINAL snapshotted rental amount + service fee, not a recomputed one')
     }
 
     // ── Step 5: Confirm payment — CONFIRMED, dates NOW lock, deposit authorized ──
@@ -650,8 +650,8 @@ describe('separate deposit PaymentIntent — pickup capture excludes it', () => 
 
       const rentalIntent = await stripe.paymentIntents.retrieve(confirmed.stripePaymentIntentId!)
       assert.equal(rentalIntent.status, 'succeeded')
-      // $40 rental = 4000 cents — no HST (D-2), no deposit, no insurance.
-      assert.equal(rentalIntent.amount_received, 4000, 'pickup should capture only the $40 rental total — no HST, deposit or insurance')
+      // $40 rental + $3 service fee = 4300 cents — no tax, deposit or insurance.
+      assert.equal(rentalIntent.amount_received, 4300, 'pickup should capture the $40 rental + $3 service fee — no tax, deposit or insurance')
 
       const depositIntent = await stripe.paymentIntents.retrieve(confirmed.stripeDepositPaymentIntentId!)
       assert.equal(depositIntent.status, 'requires_capture', 'the deposit must remain an untouched authorization at pickup, held through the full rental')
