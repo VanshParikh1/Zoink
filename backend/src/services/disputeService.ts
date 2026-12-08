@@ -1,4 +1,5 @@
 import { BookingEventType, BookingStatus, DisputeReason, DisputeStatus, PaymentStatus, Prisma } from '@prisma/client'
+import { renterFeeShareOfRefundCents } from '@zoink/shared'
 import prisma from '../utils/prisma'
 import { BadRequestError, ConflictError, ForbiddenError, InternalServerError, NotFoundError } from '../utils/errors'
 import { cancelDepositPaymentIntent, cancelPaymentIntent, chargeIdOf, getRentalAuthorizationAmount, refundPaymentIntent, toCents } from './paymentService'
@@ -178,6 +179,8 @@ export async function resolveDispute(
     }
 
     let refundedCents: number | undefined
+    // The service-fee share of a rent refund (or of a pre-capture release).
+    let renterFeeRefundCents: number | undefined
     let nextDepositStatus: 'CAPTURED' | 'RELEASED' | undefined
     // Set only by the pre-completion rental-refund branch below: the cumulative
     // cents refunded to the renter from the RENTAL payment (this refund + prior
@@ -273,8 +276,8 @@ export async function resolveDispute(
         }
       }
     } else if (status === 'RESOLVED_REFUND') {
-      // What the rent PaymentIntent actually charged: rent + insurance + any
-      // HST (F-03). Old bookings carry HST, new ones (D-2) don't.
+      // What the rent PaymentIntent actually charged: rent + service fee
+      // (F-03; see paymentService.getRentalAuthorizationAmount).
       const fullAmountCents = getRentalAuthorizationAmount(dispute.booking)
 
       // Prior disputes on this SAME booking that already issued a refund reduce what's
@@ -302,6 +305,15 @@ export async function resolveDispute(
       rentalRefundCumulativeCents = priorRefundedCents + refundedCents
       rentalRefundIsFull = rentalRefundCumulativeCents >= fullAmountCents
 
+      // The service fee goes back in the same proportion as the charge: this
+      // refund's share is the cumulative share minus what earlier refunds on
+      // the booking already returned, so a run of partial refunds adds up to
+      // exactly the whole fee. It comes out of what Zoink keeps; the owner's
+      // payout shrinks only by their own share (cleanupJob.releaseDuePayouts).
+      renterFeeRefundCents =
+        renterFeeShareOfRefundCents(rentalRefundCumulativeCents, fullAmountCents, dispute.booking.renterFeeCents) -
+        renterFeeShareOfRefundCents(priorRefundedCents, fullAmountCents, dispute.booking.renterFeeCents)
+
       // A captured payment has actually moved funds onto a Charge, which is what
       // stripe.refunds.create operates on; an uncaptured authorization hold has not, and
       // Stripe rejects refunds.create against it — the correct operation there is
@@ -321,7 +333,7 @@ export async function resolveDispute(
       // handleCancellationPayment(), kept in sync by stripeWebhookController.ts.
       if (dispute.booking.paidAt !== null) {
         try {
-          await refundPaymentIntent(dispute.booking, refundedCents, dispute.id)
+          await refundPaymentIntent(dispute.booking, refundedCents, dispute.id, prisma, renterFeeRefundCents)
         } catch (err: any) {
           throw new InternalServerError(`Failed to refund payment via Stripe: ${err.message}`)
         }
@@ -424,6 +436,7 @@ export async function resolveDispute(
           status,
           resolutionNotes,
           ...(status === 'RESOLVED_REFUND' ? { refundAmountCents: refundedCents } : {}),
+          ...(renterFeeRefundCents !== undefined ? { renterFeeRefundCents } : {}),
         }
       }
     })

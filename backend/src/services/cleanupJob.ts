@@ -139,6 +139,7 @@ export async function releaseDuePayouts(opts: { bookingId?: string } = {}) {
             totalPrice: true,
             insuranceFee: true,
             hstAmount: true,
+            renterFeeCents: true,
             refundedAmountCents: true,
             stripeChargeId: true,
             stripePaymentIntentId: true,
@@ -148,7 +149,10 @@ export async function releaseDuePayouts(opts: { bookingId?: string } = {}) {
         if (!booking) return 'skipped' as const
 
         // Same base as the refund ceiling (F-14): what the rent PaymentIntent
-        // charged, incl. any HST, since refundedAmountCents is measured against it.
+        // charged (rental + service fee), since refundedAmountCents is
+        // measured against it. The owner's share below shrinks only by their
+        // proportion of a refund: the refunded slice of the service fee (and
+        // of the commission) comes out of what Zoink keeps, never the owner's.
         const chargedCents = getRentalAuthorizationAmount(booking)
         const fullOwnerPayoutCents = toCents(booking.ownerPayout)
         const refundedToRenterCents = Math.min(Math.max(booking.refundedAmountCents, 0), chargedCents)

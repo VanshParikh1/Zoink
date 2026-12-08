@@ -97,23 +97,43 @@ export function calculateOwnerPayout(totalPrice: Prisma.Decimal | number) {
   return sharedCalculateOwnerPayout(Number(totalPrice))
 }
 
-// Rental + insurance + HST (0 since D-2; older bookings may hold HST) — the deposit is authorized separately (see
+// What the rent PaymentIntent authorizes, captures at pickup, and refunds are
+// measured against: rental + the renter's service fee (+ insurance, never
+// sold, and the legacy hstAmount column, non-zero only on bookings charged
+// before D-2). The deposit is authorized separately (see
 // createDepositPaymentIntent) so it can stay held through the full rental
 // and be resolved at return handoff instead of being released at pickup
-// as a side effect of this PaymentIntent's partial capture. HST is folded
-// in here (not tracked as its own PaymentIntent) since it settles on
-// exactly the same schedule as the rental price — captured together at
-// pickup, same as insurance.
-export function getRentalAuthorizationAmount(booking: Pick<Booking, 'totalPrice' | 'insuranceFee' | 'hstAmount'>) {
-  return toCents(Number(booking.totalPrice) + Number(booking.insuranceFee) + Number(booking.hstAmount))
+// as a side effect of this PaymentIntent's partial capture.
+//
+// Money flow (separate charges and transfers): this charge lands on the
+// platform account; the owner is later sent ownerPayout (rental −
+// commission) by transferPayout. So Zoink keeps commission + service fee
+// without an application_fee_amount, which only exists on destination or
+// direct charges.
+export function getRentalAuthorizationAmount(booking: Pick<Booking, 'totalPrice' | 'insuranceFee' | 'hstAmount' | 'renterFeeCents'>) {
+  return toCents(Number(booking.totalPrice) + Number(booking.insuranceFee) + Number(booking.hstAmount ?? 0)) + (booking.renterFeeCents ?? 0)
+}
+
+/** How the rent charge splits, in cents, for the PaymentIntent's metadata
+ *  and description: what Zoink keeps is commission + service fee. */
+export function rentalChargeBreakdown(booking: Pick<Booking, 'totalPrice' | 'commissionAmount' | 'renterFeeCents'>) {
+  const rentalCents = toCents(booking.totalPrice)
+  const commissionCents = toCents(booking.commissionAmount)
+  const renterFeeCents = booking.renterFeeCents ?? 0
+  return { rentalCents, renterFeeCents, commissionCents, platformFeeCents: commissionCents + renterFeeCents }
+}
+
+function formatDollars(cents: number) {
+  return '$' + (cents / 100).toFixed(2)
 }
 
 export async function createPaymentIntent(
-  booking: Pick<Booking, 'id' | 'version' | 'totalPrice' | 'depositAmount' | 'insuranceFee' | 'hstAmount'>,
+  booking: Pick<Booking, 'id' | 'version' | 'totalPrice' | 'depositAmount' | 'insuranceFee' | 'hstAmount' | 'renterFeeCents' | 'commissionAmount'>,
   stripeCustomerId?: string | null
 ) {
   const stripe = getStripe()
-  const amount = getRentalAuthorizationAmount(booking as any)
+  const amount = getRentalAuthorizationAmount(booking)
+  const split = rentalChargeBreakdown(booking)
 
   if (!stripe) {
     return {
@@ -136,7 +156,15 @@ export async function createPaymentIntent(
       // off-session, so it needs to be saved for later reuse against the
       // same customer.
       setup_future_usage: stripeCustomerId ? 'off_session' : undefined,
-      metadata: { bookingId: booking.id },
+      // Shown on Stripe's receipt to the renter.
+      description: `Zoink rental ${formatDollars(split.rentalCents)} + service fee ${formatDollars(split.renterFeeCents)}`,
+      metadata: {
+        bookingId: booking.id,
+        rentalCents: String(split.rentalCents),
+        renterFeeCents: String(split.renterFeeCents),
+        commissionCents: String(split.commissionCents),
+        platformFeeCents: String(split.platformFeeCents),
+      },
     },
     { idempotencyKey: `payment-intent-${booking.id}-${booking.version}` }
   )
@@ -248,7 +276,7 @@ export async function getOrCreateStripeCustomer(
 }
 
 export async function capturePaymentIntent(
-  booking: Pick<Booking, 'id' | 'version' | 'stripePaymentIntentId' | 'totalPrice' | 'insuranceFee' | 'hstAmount'>,
+  booking: Pick<Booking, 'id' | 'version' | 'stripePaymentIntentId' | 'totalPrice' | 'insuranceFee' | 'hstAmount' | 'renterFeeCents'>,
   amountOverrideCents?: number
 ) {
   if (!booking.stripePaymentIntentId) {
@@ -256,7 +284,7 @@ export async function capturePaymentIntent(
   }
 
   const stripe = getStripe()
-  const amount = amountOverrideCents ?? toCents(Number(booking.totalPrice) + Number(booking.insuranceFee) + Number(booking.hstAmount ?? 0))
+  const amount = amountOverrideCents ?? getRentalAuthorizationAmount(booking)
 
   if (!stripe) {
     return {
@@ -356,7 +384,10 @@ export async function refundPaymentIntent(
   booking: Pick<Booking, 'id' | 'version' | 'stripePaymentIntentId'>,
   partialAmountCents?: number,
   idempotencySalt?: string,
-  db: typeof prisma = prisma
+  db: typeof prisma = prisma,
+  /** The service-fee share of this refund (renterFeeShareOfRefundCents),
+   *  kept on the Refund so Stripe's records show it. */
+  renterFeeRefundCents?: number
 ) {
   if (!booking.stripePaymentIntentId) {
     throw new ConflictError('Payment authorization is missing.')
@@ -377,7 +408,10 @@ export async function refundPaymentIntent(
     {
       payment_intent: booking.stripePaymentIntentId,
       amount: partialAmountCents,
-      metadata: { bookingId: booking.id },
+      metadata: {
+        bookingId: booking.id,
+        ...(renterFeeRefundCents !== undefined ? { renterFeeRefundCents: String(renterFeeRefundCents) } : {}),
+      },
     },
     // A booking can now legitimately be refunded more than once (sequential disputes,
     // each a different amount — see disputeService.ts's remaining-balance check). Keying

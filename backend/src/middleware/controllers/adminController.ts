@@ -54,6 +54,7 @@ export const getDisputeDetail = asyncHandler(async (req: Request, res: Response)
           totalPrice: true,
           insuranceFee: true,
           hstAmount: true,
+          renterFeeCents: true,
           refundedAmountCents: true,
           depositAmount: true,
           depositStatus: true,

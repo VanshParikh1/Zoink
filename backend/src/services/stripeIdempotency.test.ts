@@ -126,7 +126,7 @@ describe('deposit holds are keyed on the rental authorization, not the booking v
 
   test('releasing or capturing a deposit never shares a key with the rental PaymentIntent', async () => {
     calls.length = 0
-    const rental = { id: 'booking-1', version: 7, stripePaymentIntentId: 'pi_rent_1', totalPrice: new Prisma.Decimal(10), insuranceFee: new Prisma.Decimal(0), hstAmount: new Prisma.Decimal(1.3) }
+    const rental = { id: 'booking-1', version: 7, stripePaymentIntentId: 'pi_rent_1', totalPrice: new Prisma.Decimal(10), insuranceFee: new Prisma.Decimal(0), hstAmount: new Prisma.Decimal(0), renterFeeCents: 100 }
     await cancelPaymentIntent(rental)
     await cancelDepositPaymentIntent({ id: 'booking-1', stripeDepositPaymentIntentId: 'pi_dep_1' })
     await capturePaymentIntent(rental)

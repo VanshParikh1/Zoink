@@ -6,7 +6,7 @@ import { asyncHandler } from '../../utils/asyncHandler'
 import { BadRequestError, InternalServerError } from '../../utils/errors'
 import { Sentry } from '../../instrument'
 import { loggableError } from '../../utils/sentryScrub'
-import { chargeIdOf } from '../../services/paymentService'
+import { chargeIdOf, getRentalAuthorizationAmount } from '../../services/paymentService'
 
 type StripeEvent = {
   id: string
@@ -117,6 +117,7 @@ const bookingEventSelect = {
   totalPrice: true,
   insuranceFee: true,
   hstAmount: true,
+  renterFeeCents: true,
   refundedAmountCents: true,
 } satisfies Prisma.BookingSelect
 
@@ -126,11 +127,9 @@ type EventBooking = Prisma.BookingGetPayload<{ select: typeof bookingEventSelect
  *  is under the row lock. */
 function changesFor(event: StripeEvent, booking: EventBooking) {
   const object = event.data.object
-  // The renter's full rental charge (rental + insurance + HST), in cents — what
+  // The renter's full rental charge (rental + service fee), in cents — what
   // a "full" refund would total. Used to tell a partial refund from a full one.
-  const fullChargeCents = Math.round(
-    (Number(booking.totalPrice) + Number(booking.insuranceFee) + Number(booking.hstAmount)) * 100
-  )
+  const fullChargeCents = getRentalAuthorizationAmount(booking)
 
   const isDeposit = isDepositEvent(object, booking)
   const data: any = {}
