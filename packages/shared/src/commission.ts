@@ -1,15 +1,21 @@
-// Zoink's commission on a rental, shared so the app can preview what an owner
-// keeps with exactly the backend's math (backend/src/services/paymentService.ts
-// wraps these for Prisma.Decimal inputs).
+// Zoink's fees on a rental, shared so the app can preview what an owner keeps
+// and what a renter pays with exactly the backend's math
+// (backend/src/services/paymentService.ts wraps these for Prisma.Decimal inputs).
 
-// Pilot model: a flat 15% of the rental subtotal (daily price x days, before
-// any legacy HST), with a $2.00 minimum per rental. It is taken from the owner's payout;
-// the renter pays no fee on top, and deposits are never commissioned. The
-// commission is computed once, at booking-request time, alongside every other
-// snapshotted price field (see createBooking() in bookingService.ts); it is
-// never recomputed for an existing booking.
+// Commission: a flat 15% of the rental subtotal (daily price x days), with a
+// $2.00 minimum per rental, taken from the owner's payout. Deposits are never
+// commissioned. The commission is computed once, at booking-request time,
+// alongside every other snapshotted price field (see createBooking() in
+// bookingService.ts); it is never recomputed for an existing booking.
 export const COMMISSION_RATE = 0.15
 export const COMMISSION_MIN_CENTS = 200
+
+// Renter service fee: 7.5% of the same rental subtotal, $1.00 minimum, added on
+// top of what the renter pays. Never charged on the deposit, and never on the
+// commission (both fees are worked out from the rental subtotal alone).
+// Snapshotted on the booking at request time, like the commission.
+export const RENTER_FEE_RATE = 0.075
+export const RENTER_FEE_MIN_CENTS = 100
 
 /** Whole cents in a dollar amount that is already rounded to the cent. */
 export function dollarsToCents(value: number) {
