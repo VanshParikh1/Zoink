@@ -18,6 +18,7 @@ import OtpInput from '../components/mockup/OtpInput'
 import Card from '../components/mockup/Card'
 import InkCard from '../components/mockup/InkCard'
 import PriceTable from '../components/mockup/PriceTable'
+import { quoteCharge, renterPriceRows, totalRow } from '../utils/renterPricing'
 import LogoPill from '../components/mockup/LogoPill'
 import HighlightText from '../components/mockup/HighlightText'
 import Thumb from '../components/mockup/Thumb'
@@ -256,7 +257,7 @@ export default function DesignGalleryScreen() {
           <PriceTable rows={[{ label: 'Rental price', value: '$72.00' }, { label: 'Platform fee', value: '-$7.20' }]} total={{ label: 'Payout', value: '$64.80' }} highlight="green" />
         </Card>
         <Card>
-          <PriceTable rows={[{ label: 'Rental total', value: '$72.00' }]} total={{ label: 'Total', value: '$72.00' }} />
+          <PriceTable rows={renterPriceRows(quoteCharge(24, 3))} total={totalRow(quoteCharge(24, 3))} />
         </Card>
       </Section>
 
