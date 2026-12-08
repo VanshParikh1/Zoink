@@ -26,6 +26,7 @@ import Button from '../components/mockup/Button'
 import Card from '../components/mockup/Card'
 import Thumb from '../components/mockup/Thumb'
 import PriceTable, { PriceRow } from '../components/mockup/PriceTable'
+import { bookingCharge, renterPriceRows, totalRow } from '../utils/renterPricing'
 import Timeline, { TimelineStep } from '../components/mockup/Timeline'
 import { formatDayOf, formatRentalDate } from '@zoink/shared'
 import { BOOKING_UNAVAILABLE, DetailFallbackScreen, DetailLoadingScreen, isWaitingOffline } from '../components/LoadStates'
@@ -460,8 +461,9 @@ export default function BookingDetailScreen() {
     })
   }
 
+  const charge = bookingCharge(booking)
   const priceRows: PriceRow[] = [
-    { label: 'Rental total', value: money(booking.totalPrice) },
+    ...renterPriceRows(charge),
     ...(booking.insuranceOptIn ? [{ label: 'Insurance', value: money(booking.insuranceFee) }] : []),
     // No HST since D-2; only bookings made before then carry it.
     ...(booking.hstAmount > 0 ? [{ label: 'HST (13%)', value: money(booking.hstAmount) }] : []),
@@ -538,7 +540,8 @@ export default function BookingDetailScreen() {
           </Card>
         ) : !closed ? (
           <Card shadow={false} contentStyle={styles.stack}>
-            <PriceTable rows={priceRows} total={{ label: rentCharged ? 'Charged' : 'Charged at pickup', value: money(booking.totalPrice + booking.insuranceFee + booking.hstAmount) }} />
+            <PriceTable rows={priceRows} total={totalRow(charge)} />
+            <Text style={styles.caption}>{rentCharged ? 'Charged.' : 'Charged at pickup.'}</Text>
             {hasDeposit ? (
               <Text style={styles.caption}>
                 Deposit {money(booking.depositAmount)}{renterDepositLabel ? ` · ${renterDepositLabel}` : ''}

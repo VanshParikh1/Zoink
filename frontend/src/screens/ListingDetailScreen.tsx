@@ -36,6 +36,8 @@ import Badge from '../components/mockup/Badge'
 import Card from '../components/mockup/Card'
 import Thumb from '../components/mockup/Thumb'
 import HardShadow from '../components/mockup/HardShadow'
+import PriceTable from '../components/mockup/PriceTable'
+import { quoteCharge, renterPriceRows, totalRow } from '../utils/renterPricing'
 import { dailyPriceLabel, DEPOSIT_BACKED, distanceLabel, listingDisplay } from '../components/mockup/listingFormat'
 import LocationMapPreview from '../components/LocationMapPreview'
 import { DetailFallbackScreen, DetailLoadingScreen, isWaitingOffline, LISTING_UNAVAILABLE } from '../components/LoadStates'
@@ -174,6 +176,7 @@ export default function ListingDetailScreen() {
     .filter(Boolean)
     .join(' · ')
   const owner = listing.owner
+  const oneDayCharge = quoteCharge(Number(listing.dailyPrice), 1)
 
   const hero = (
     <View style={[styles.hero, { height: heroHeight }]}>
@@ -345,6 +348,17 @@ export default function ListingDetailScreen() {
           </View>
         </Card>
 
+        {!isOwner ? (
+          // What a renter pays, before any dates are picked: one day's price
+          // with the service fee on top. The request screen shows the same
+          // lines for the dates chosen.
+          <Card shadow={false} padding={space.lg} contentStyle={styles.priceCard}>
+            <Text style={styles.sectionTitle}>Price for 1 day</Text>
+            <PriceTable rows={renterPriceRows(oneDayCharge)} total={totalRow(oneDayCharge)} />
+            <Text style={styles.caption}>Pick dates to see the total for your rental. The deposit is a separate hold.</Text>
+          </Card>
+        ) : null}
+
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>About this item</Text>
           <Text style={styles.bodyText}>{listing.description}</Text>
@@ -498,6 +512,9 @@ const styles = StyleSheet.create({
   section: {
     gap: space.sm,
     marginTop: space.sm,
+  },
+  priceCard: {
+    gap: space.xs,
   },
   sectionTitle: {
     ...type.section,

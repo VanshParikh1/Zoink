@@ -82,13 +82,14 @@ const holdSoon = (expiresAt: string) => new Date(expiresAt).getTime() - Date.now
 
 // Same caps the server enforces (disputeService.resolveDispute): the deposit
 // for a charge; for a rent refund, what the rent payment charged (rent +
-// insurance + any HST) minus what's already been refunded.
+// service fee + insurance + any HST) minus what's already been refunded.
 function getRefundCapAmount(
-  booking: Pick<AdminDisputeDetail['booking'], 'totalPrice' | 'insuranceFee' | 'hstAmount' | 'refundedAmountCents' | 'depositAmount'>,
+  booking: Pick<AdminDisputeDetail['booking'], 'totalPrice' | 'insuranceFee' | 'hstAmount' | 'renterFeeCents' | 'refundedAmountCents' | 'depositAmount'>,
   resolution: 'REFUND_RENT' | 'CHARGE_DEPOSIT',
 ): string {
   if (resolution === 'CHARGE_DEPOSIT') return booking.depositAmount
-  const chargedCents = Math.round((Number(booking.totalPrice) + Number(booking.insuranceFee) + Number(booking.hstAmount)) * 100)
+  const chargedCents =
+    Math.round((Number(booking.totalPrice) + Number(booking.insuranceFee) + Number(booking.hstAmount)) * 100) + (booking.renterFeeCents ?? 0)
   return (Math.max(0, chargedCents - booking.refundedAmountCents) / 100).toFixed(2)
 }
 
@@ -305,7 +306,8 @@ export default function AdminDisputeDetailScreen() {
       <RowGroup>
         <ListRow icon="activity" label="Status" right={<Text style={styles.value}>{dispute.booking.status}</Text>} />
         <ListRow icon="credit-card" label="Payment status" right={<Text style={styles.value}>{dispute.booking.paymentStatus}</Text>} />
-        <ListRow icon="dollar-sign" label="Total" right={<Text style={styles.value}>${Number(dispute.booking.totalPrice).toFixed(2)}</Text>} />
+        <ListRow icon="dollar-sign" label="Rental" right={<Text style={styles.value}>${Number(dispute.booking.totalPrice).toFixed(2)}</Text>} />
+        <ListRow icon="dollar-sign" label="Service fee" right={<Text style={styles.value}>${((dispute.booking.renterFeeCents ?? 0) / 100).toFixed(2)}</Text>} />
         {dispute.booking.depositHoldExpiresAt ? (
           <ListRow
             icon="clock"

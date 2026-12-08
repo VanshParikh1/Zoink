@@ -127,6 +127,8 @@ export interface AdminDisputeDetail extends Omit<AdminDisputeListItem, 'booking'
     totalPrice: string
     insuranceFee: string
     hstAmount: string
+    // The renter's service fee; absent from older backends.
+    renterFeeCents?: number
     refundedAmountCents: number
     depositAmount: string
     // Absent from older backends.

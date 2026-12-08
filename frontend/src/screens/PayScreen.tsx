@@ -25,6 +25,7 @@ import Badge from '../components/mockup/Badge'
 import Card from '../components/mockup/Card'
 import InkCard from '../components/mockup/InkCard'
 import PriceTable, { PriceRow } from '../components/mockup/PriceTable'
+import { bookingCharge, renterPriceRows, totalRow } from '../utils/renterPricing'
 import { useSubmit } from '../hooks/useSubmit'
 import { haptics } from '../utils/haptics'
 
@@ -150,13 +151,15 @@ function PayContent() {
     return <DetailFallbackScreen query={bookingQuery} title="Pay for this rental" what="this booking" unavailable={BOOKING_UNAVAILABLE} />
   }
 
-  // Rent + insurance (+ HST on bookings made before D-2) is what the PaymentIntent authorizes now and
-  // captures at pickup (paymentService.getRentalAuthorizationAmount). The
-  // deposit is a separate hold, shown in its own card.
-  const rentDue = booking.totalPrice + booking.insuranceFee + booking.hstAmount
+  // Rent + service fee (+ insurance, never sold) is what the PaymentIntent
+  // authorizes now and captures at pickup
+  // (paymentService.getRentalAuthorizationAmount). The deposit is a separate
+  // hold, shown in its own card.
+  const charge = bookingCharge(booking)
+  const rentDue = charge.total
   const hasDeposit = booking.depositAmount > 0
   const rows: PriceRow[] = [
-    { label: 'Rental total', value: money(booking.totalPrice) },
+    ...renterPriceRows(charge),
     ...(booking.insuranceOptIn ? [{ label: 'Insurance', value: money(booking.insuranceFee) }] : []),
     // No HST since D-2; only bookings made before then carry it.
     ...(booking.hstAmount > 0 ? [{ label: 'HST (13%)', value: money(booking.hstAmount) }] : []),
@@ -217,7 +220,8 @@ function PayContent() {
         ) : null}
 
         <Card shadow={false}>
-          <PriceTable rows={rows} total={{ label: 'Charged at pickup', value: money(rentDue) }} />
+          <PriceTable rows={rows} total={totalRow(charge)} />
+          <Text style={styles.caption}>Authorized now, charged at pickup.</Text>
         </Card>
 
         {hasDeposit ? (

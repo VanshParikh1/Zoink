@@ -11,6 +11,7 @@ import { createBooking } from '../services/bookingsApi'
 import { queryClient } from '../services/queryClient'
 import { queryKeys } from '../services/queryKeys'
 import { DEPOSIT_HOLD_HOURS, DEPOSIT_MAX_RENTAL_DAYS, MAX_RENTAL_DAYS, quoteRental } from '@zoink/shared'
+import { renterPriceRows, totalRow } from '../utils/renterPricing'
 import { Listing } from '../types'
 import { colors } from '../theme/colors'
 import { border, radius, space } from '../theme/tokens'
@@ -145,7 +146,8 @@ export default function BookingRequestScreen() {
     () => quoteRental(listing && rentalDays > 0 ? Number(listing.dailyPrice) : 0, Math.max(rentalDays, 0), Number(listing?.depositAmount ?? 0)),
     [listing, rentalDays]
   )
-  const { totalPrice, depositAmount } = quote
+  const { depositAmount } = quote
+  const charge = { rental: quote.totalPrice, serviceFee: quote.renterFee, total: quote.chargedAtPickup }
 
   function handleDayPress(day: Date) {
     if (isBeforeDay(day, today)) return
@@ -383,13 +385,14 @@ export default function BookingRequestScreen() {
             rows={[
               { label: 'Daily rate', value: `$${Number(listing.dailyPrice).toFixed(2)}` },
               { label: 'Rental days', value: rentalDays > 0 ? `${rentalDays}` : '—' },
-              { label: 'Rental total', value: `$${totalPrice.toFixed(2)}` },
+              ...renterPriceRows(charge),
             ]}
-            // Same split as Checkout: the rent is what's captured at pickup;
-            // the deposit is a separate hold, never part of this total.
-            total={{ label: 'Charged at pickup', value: `$${quote.chargedAtPickup.toFixed(2)}` }}
+            // Same split as Pay: rent + service fee is what's captured at
+            // pickup; the deposit is a separate hold, never part of this total.
+            total={totalRow(charge)}
             highlight="lime"
           />
+          <Text style={styles.depositNote}>Charged at pickup. Nothing is charged until the owner accepts and you pay.</Text>
         </Card>
 
         {depositAmount > 0 ? (
