@@ -145,7 +145,7 @@ Original text, kept for history:
 To build:
 
 - A cancel action available to both parties while `status` is `ACCEPTED` / `CONFIRMED` and `startDate` is in the future
-- Full refund of `totalPrice + hstAmount`, plus release of the deposit authorization
+- Full refund of what the rent payment charged (`totalPrice` + the renter service fee), plus release of the deposit authorization
 - Block the action once `startDate` has passed
 - A `BookingEvent` recording who cancelled and when
 

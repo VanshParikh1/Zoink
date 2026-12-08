@@ -263,7 +263,6 @@ function toBooking(seed: BookingSeed): Booking {
   const days = rentalDays(seed.startDate, seed.endDate)
   const totalPrice = Number((Number(listing.dailyPrice) * days).toFixed(2))
   const commissionAmount = calculateCommission(totalPrice)
-  const hstAmount = 0 // no HST (D-2)
   const depositAmount = Number(listing.depositAmount ?? 0)
   const renter = userOf(seed.renterId)
   const owner = userOf(listing.ownerId)
@@ -284,7 +283,6 @@ function toBooking(seed: BookingSeed): Booking {
     renterFee: calculateRenterFee(totalPrice),
     insuranceOptIn: false,
     insuranceFee: 0,
-    hstAmount,
     stripePaymentIntentId: `pi_demo_${seed.id}`,
     stripeDepositPaymentIntentId: seed.depositStatus ? `pi_demo_dep_${seed.id}` : null,
     depositStatus: seed.depositStatus ?? null,
@@ -523,7 +521,6 @@ export async function mockCreateBooking(data: CreateBookingPayload) {
   // books with no insurance.
   const insuranceFee = 0
   const commissionAmount = calculateCommission(totalPrice)
-  const hstAmount = 0 // no HST (D-2)
 
   const booking: Booking = {
     id: `demo-booking-${Date.now()}`,
@@ -541,7 +538,6 @@ export async function mockCreateBooking(data: CreateBookingPayload) {
     renterFee: calculateRenterFee(totalPrice),
     insuranceOptIn: false,
     insuranceFee,
-    hstAmount,
     stripePaymentIntentId: `pi_demo_${Date.now()}`,
     stripeDepositPaymentIntentId: null,
     depositStatus: null,

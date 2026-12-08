@@ -28,7 +28,7 @@ Please try:
 6. Return: the renter takes the photos, both tap Zoink It again. Leave each other a review.
 7. Chat, report a listing or a user, block someone, pull to refresh lists, and try airplane mode.
 
-Tell us about anything confusing, any wrong amount (commission is 15% of the rental price, minimum $2, taken from the lender's payout), and any crash, with what you tapped just before.
+Tell us about anything confusing, any wrong amount (renters pay the rental price plus a 7.5% service fee, minimum $1; commission is 15% of the rental price, minimum $2, taken from the lender's payout), and any crash, with what you tapped just before.
 ```
 
 ## App Review Information (App Store)

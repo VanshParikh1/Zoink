@@ -120,7 +120,7 @@ describe('a listing someone has messaged about or booked', () => {
       assert.equal(detail.status, 200, JSON.stringify(detail.body))
       assert.equal(detail.body.listing.title, TITLE)
       assert.equal(detail.body.listing.dailyPrice, before.listing.dailyPrice)
-      for (const field of ['totalPrice', 'hstAmount', 'commissionAmount', 'ownerPayout', 'depositAmount']) {
+      for (const field of ['totalPrice', 'renterFee', 'commissionAmount', 'ownerPayout', 'depositAmount']) {
         assert.equal(detail.body[field], before[field], field)
       }
       assert.deepEqual(detail.body.listing.images, [], 'no link to a deleted photo')

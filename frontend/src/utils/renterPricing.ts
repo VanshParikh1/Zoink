@@ -22,11 +22,11 @@ const cents = (value: number) => Math.round(value * 100)
 
 /** What a booking charges the renter, from its snapshot. Insurance is never
  *  sold (terms.md §12) but is still added if a row carries it. */
-export function bookingCharge(booking: { totalPrice: number; renterFee: number; insuranceFee: number; hstAmount: number }): RenterCharge {
+export function bookingCharge(booking: { totalPrice: number; renterFee: number; insuranceFee: number }): RenterCharge {
   return {
     rental: booking.totalPrice,
     serviceFee: booking.renterFee,
-    total: (cents(booking.totalPrice) + cents(booking.renterFee) + cents(booking.insuranceFee) + cents(booking.hstAmount)) / 100,
+    total: (cents(booking.totalPrice) + cents(booking.renterFee) + cents(booking.insuranceFee)) / 100,
   }
 }
 

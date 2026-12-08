@@ -219,7 +219,6 @@ export interface BookingResponse {
   renterFee: number
   insuranceOptIn: boolean
   insuranceFee: number
-  hstAmount: number
   stripePaymentIntentId: string | null
   stripeDepositPaymentIntentId: string | null
   depositStatus: DepositStatus | null

@@ -145,7 +145,7 @@ describe('unknown fields are refused, not dropped', () => {
       .send({ listingId: otherListing, startDate, endDate, insuranceOptIn: true })
     assert.equal(withOptIn.status, 201, JSON.stringify(withOptIn.body))
 
-    for (const field of ['insuranceOptIn', 'insuranceFee', 'totalPrice', 'hstAmount', 'commissionAmount', 'ownerPayout', 'depositAmount']) {
+    for (const field of ['insuranceOptIn', 'insuranceFee', 'totalPrice', 'renterFee', 'commissionAmount', 'ownerPayout', 'depositAmount']) {
       assert.deepEqual(withOptIn.body[field], plain.body[field], field)
     }
     const row = await getTestPrisma().booking.findUniqueOrThrow({ where: { id: withOptIn.body.id } })

@@ -220,11 +220,11 @@ function listingForViewer(booking: any, userId?: string) {
   return canSeeAddress ? booking.listing : { ...booking.listing, address: null }
 }
 
-const UNCHARGED_STATUSES: string[] = [BookingStatus.PENDING, BookingStatus.ACCEPTED]
-
-/** D-2 also covers bookings requested before it but not yet paid: drop their
- *  snapshotted HST before the rent is authorized (Pay) or locked in (Confirm).
- *  A hold already authorized with HST is captured at the lower amount at pickup. */
+/** No sales tax is charged (D-2). Bookings requested before D-2 hold a
+ *  snapshotted amount in the legacy hstAmount column, kept as the record of
+ *  what was charged; one not yet paid for has it dropped before the rent is
+ *  authorized (Pay) or locked in (Confirm), and a hold already authorized
+ *  with it is captured at the lower amount at pickup. New bookings store 0. */
 async function dropUnchargedHst(tx: Prisma.TransactionClient, booking: any) {
   if (Number(booking.hstAmount ?? 0) === 0) return
   await tx.booking.update({ where: { id: booking.id }, data: { hstAmount: new Prisma.Decimal(0) } })
@@ -255,8 +255,6 @@ function toBookingResponse(rawBooking: any, userId?: string): BookingResponse {
     renterFee: (booking.renterFeeCents ?? 0) / 100,
     insuranceOptIn: booking.insuranceOptIn,
     insuranceFee: Number(booking.insuranceFee ?? 0),
-    // Not yet paid for: no HST will be charged (D-2), whatever was snapshotted.
-    hstAmount: UNCHARGED_STATUSES.includes(booking.status) ? 0 : Number(booking.hstAmount ?? 0),
     // Each party sees only their own Stripe ids: the renter's payment, the
     // owner's payout transfer.
     stripePaymentIntentId: isRenter ? booking.stripePaymentIntentId : null,
@@ -460,7 +458,7 @@ export async function createBooking(renterId: string, input: CreateBookingInput)
   assertDepositRentalLength(Number(listing.depositAmount), rentalDays)
 
   // The same quote the request screen previews (@zoink/shared quoteRental).
-  const { totalPrice, depositAmount, commissionAmount, ownerPayout, renterFee, hstAmount } = quoteRental(
+  const { totalPrice, depositAmount, commissionAmount, ownerPayout, renterFee } = quoteRental(
     Number(listing.dailyPrice),
     rentalDays,
     Number(listing.depositAmount)
@@ -521,7 +519,6 @@ export async function createBooking(renterId: string, input: CreateBookingInput)
         renterFeeCents: Math.round(renterFee * 100),
         insuranceOptIn,
         insuranceFee: toDecimal(insuranceFee),
-        hstAmount: toDecimal(hstAmount),
       } as any,
       select: bookingSelect as any,
     })

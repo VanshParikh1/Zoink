@@ -161,8 +161,6 @@ function PayContent() {
   const rows: PriceRow[] = [
     ...renterPriceRows(charge),
     ...(booking.insuranceOptIn ? [{ label: 'Insurance', value: money(booking.insuranceFee) }] : []),
-    // No HST since D-2; only bookings made before then carry it.
-    ...(booking.hstAmount > 0 ? [{ label: 'HST (13%)', value: money(booking.hstAmount) }] : []),
   ]
   const banner = bannerFor(booking.status)
   const dateRange = `${formatRentalDate(booking.startDate, 'long')} – ${formatRentalDate(booking.endDate, 'long')}`

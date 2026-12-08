@@ -192,7 +192,7 @@ describe('full new booking flow, end-to-end', () => {
     // The booking response itself still reflects the original snapshot —
     // recomputing from the (now $999/day) listing would give totalPrice 4995.
     assert.equal(withIntent.totalPrice, 100, 'totalPrice must stay the original snapshot, not recompute from the changed listing price')
-    assert.equal(withIntent.hstAmount, 0, 'no HST on new bookings (D-2)')
+    assert.equal(withIntent.renterFee, 7.5, '7.5% renter service fee on $100, snapshotted with the rest')
     assert.equal(withIntent.commissionAmount, 15, 'flat 15% commission on $100')
     assert.equal(withIntent.ownerPayout, 85, '$100 - $15 commission')
 

@@ -9,7 +9,7 @@ import { DisputeStatus, ReportStatus } from '@prisma/client'
 import { createdAtAfter, createdAtKey, createdAtOrder, isPaged, LEGACY_LIST_CAP, pageSize, splitPage, type PageParams } from '../../utils/pagination'
 import * as closeOutService from '../../services/closeOutService'
 import * as blockedPayoutService from '../../services/blockedPayoutService'
-import { getAuthorizationExpiry } from '../../services/paymentService'
+import { getAuthorizationExpiry, getRentalAuthorizationAmount } from '../../services/paymentService'
 
 interface AuthenticatedRequest extends Request {
   userId?: string
@@ -75,12 +75,16 @@ export const getDisputeDetail = asyncHandler(async (req: Request, res: Response)
   }
 
   // F-13: show the admin when the deposit hold stops being chargeable.
-  const { stripeDepositPaymentIntentId, ...booking } = dispute.booking
+  // The amount the rent payment charged (rental + service fee, and the legacy
+  // hstAmount on pre-D-2 bookings), so the app's refund cap matches the
+  // server's without knowing about that legacy column.
+  const { stripeDepositPaymentIntentId, hstAmount: _legacyHst, ...booking } = dispute.booking
+  const chargedCents = getRentalAuthorizationAmount(dispute.booking)
   const depositHoldExpiresAt =
     booking.depositStatus === 'AUTHORIZED' && stripeDepositPaymentIntentId
       ? await getAuthorizationExpiry(stripeDepositPaymentIntentId).catch(() => null)
       : null
-  res.json({ ...dispute, booking: { ...booking, depositHoldExpiresAt } })
+  res.json({ ...dispute, booking: { ...booking, chargedCents, depositHoldExpiresAt } })
 })
 
 export const resolveDispute = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {

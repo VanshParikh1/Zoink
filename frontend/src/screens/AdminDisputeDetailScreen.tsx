@@ -82,14 +82,14 @@ const holdSoon = (expiresAt: string) => new Date(expiresAt).getTime() - Date.now
 
 // Same caps the server enforces (disputeService.resolveDispute): the deposit
 // for a charge; for a rent refund, what the rent payment charged (rent +
-// service fee + insurance + any HST) minus what's already been refunded.
+// service fee, as the server reports it) minus what's already been refunded.
 function getRefundCapAmount(
-  booking: Pick<AdminDisputeDetail['booking'], 'totalPrice' | 'insuranceFee' | 'hstAmount' | 'renterFeeCents' | 'refundedAmountCents' | 'depositAmount'>,
+  booking: Pick<AdminDisputeDetail['booking'], 'totalPrice' | 'insuranceFee' | 'renterFeeCents' | 'chargedCents' | 'refundedAmountCents' | 'depositAmount'>,
   resolution: 'REFUND_RENT' | 'CHARGE_DEPOSIT',
 ): string {
   if (resolution === 'CHARGE_DEPOSIT') return booking.depositAmount
   const chargedCents =
-    Math.round((Number(booking.totalPrice) + Number(booking.insuranceFee) + Number(booking.hstAmount)) * 100) + (booking.renterFeeCents ?? 0)
+    booking.chargedCents ?? Math.round((Number(booking.totalPrice) + Number(booking.insuranceFee)) * 100) + (booking.renterFeeCents ?? 0)
   return (Math.max(0, chargedCents - booking.refundedAmountCents) / 100).toFixed(2)
 }
 

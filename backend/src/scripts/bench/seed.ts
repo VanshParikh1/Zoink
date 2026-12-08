@@ -222,7 +222,7 @@ export async function seed(): Promise<BenchFixtures> {
       depositAmount: new Prisma.Decimal(50),
       commissionAmount: new Prisma.Decimal(7.5),
       ownerPayout: new Prisma.Decimal(52.5),
-      hstAmount: new Prisma.Decimal(7.8),
+      renterFeeCents: 450,
       ...(paid
         ? {
             paymentStatus: input.status === BookingStatus.ACTIVE ? PaymentStatus.CAPTURED : PaymentStatus.AUTHORIZED,
@@ -303,7 +303,7 @@ export async function seed(): Promise<BenchFixtures> {
         depositAmount: new Prisma.Decimal(50),
         commissionAmount: new Prisma.Decimal(7.5),
         ownerPayout: new Prisma.Decimal(52.5),
-        hstAmount: new Prisma.Decimal(7.8),
+        renterFeeCents: 450,
         ...extra(id),
       })
       return id

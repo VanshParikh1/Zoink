@@ -16,9 +16,6 @@ export type RentalQuote = {
   rentalDays: number
   /** The rental price: daily price x days. Both fees are worked out from it. */
   totalPrice: number
-  /** Always 0: no HST is charged (D-2). Kept because bookings.hstAmount is
-   *  snapshotted from it; older bookings may hold a non-zero amount. */
-  hstAmount: number
   /** Zoink's commission, taken from the owner's payout. */
   commissionAmount: number
   ownerPayout: number
@@ -31,14 +28,14 @@ export type RentalQuote = {
 }
 
 /** The price lines for `rentalDays` days at `dailyPrice`. Insurance is not
- *  offered (terms.md §12), so it never appears here. */
+ *  offered (terms.md §12) and no sales tax is charged (D-2), so neither
+ *  appears here. */
 export function quoteRental(dailyPrice: number, rentalDays: number, depositAmount = 0): RentalQuote {
   const totalPrice = roundCurrency(dailyPrice * rentalDays)
   const renterFee = calculateRenterFee(totalPrice)
   return {
     rentalDays,
     totalPrice,
-    hstAmount: 0,
     commissionAmount: calculateCommission(totalPrice),
     ownerPayout: calculateOwnerPayout(totalPrice),
     renterFee,

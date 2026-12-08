@@ -184,7 +184,7 @@ describe('older unpaid bookings carrying HST', () => {
     const booking = await createAcceptedBooking() // hstAmount 5.20
     const res = await pay(booking.id)
     assert.equal(res.status, 200, JSON.stringify(res.body))
-    assert.equal(res.body.hstAmount, 0)
+    assert.ok(!('hstAmount' in res.body), 'no tax field in a booking response')
     assert.equal((await stripeClient().paymentIntents.retrieve(res.body.stripePaymentIntentId)).amount, 4000)
     assert.equal(Number((await getTestPrisma().booking.findUniqueOrThrow({ where: { id: booking.id } })).hstAmount), 0)
   })
@@ -205,7 +205,7 @@ describe('older unpaid bookings carrying HST', () => {
     const res = await supertest(getApp()).patch(`/bookings/${booking.id}/confirm`).set('Authorization', `Bearer ${renter.token}`)
     assert.equal(res.status, 200, JSON.stringify(res.body))
     assert.equal(res.body.status, BookingStatus.CONFIRMED)
-    assert.equal(res.body.hstAmount, 0)
+    assert.ok(!('hstAmount' in res.body))
     const row = await getTestPrisma().booking.findUniqueOrThrow({ where: { id: booking.id } })
     assert.equal(Number(row.hstAmount), 0)
 
@@ -213,18 +213,21 @@ describe('older unpaid bookings carrying HST', () => {
     assert.equal(captured.amount_received, 4000, 'the $5.20 is released, not captured')
   })
 
-  test('a PENDING booking shows no HST', async () => {
+  test('a PENDING booking shows no tax field', async () => {
     const booking = await createAcceptedBooking()
     await getTestPrisma().booking.update({ where: { id: booking.id }, data: { status: BookingStatus.PENDING } })
     const res = await supertest(getApp()).get(`/bookings/${booking.id}`).set('Authorization', `Bearer ${renter.token}`)
     assert.equal(res.status, 200)
-    assert.equal(res.body.hstAmount, 0)
+    assert.ok(!('hstAmount' in res.body))
   })
 
-  test('a booking already confirmed with HST keeps it', async () => {
+  test('a booking already confirmed with HST keeps it on record, but no response shows it', async () => {
     const booking = await createAcceptedBooking()
     await getTestPrisma().booking.update({ where: { id: booking.id }, data: { status: BookingStatus.CONFIRMED } })
     const res = await supertest(getApp()).get(`/bookings/${booking.id}`).set('Authorization', `Bearer ${renter.token}`)
-    assert.equal(res.body.hstAmount, 5.2)
+    assert.equal(res.status, 200)
+    assert.ok(!('hstAmount' in res.body))
+    const row = await getTestPrisma().booking.findUniqueOrThrow({ where: { id: booking.id } })
+    assert.equal(Number(row.hstAmount), 5.2, 'what was charged stays on the booking record')
   })
 })

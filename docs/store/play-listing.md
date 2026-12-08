@@ -41,7 +41,7 @@ HOW IT WORKS
 • Sign up with your university email. Every account is checked with a one-time code sent to a student address, so you know who you're renting from.
 • Browse listings near you, or list your own item in a couple of minutes: photos, a daily price, and the item's value.
 • Request the dates you need (up to 7 days, or up to 3 days for items with a deposit). The lender accepts or declines.
-• Pay in the app through Stripe. You pay the rental price plus HST. There's no renter service fee.
+• Pay in the app through Stripe. You pay the rental price plus a small service fee (7.5%, min $1) that covers secure payments, deposits and dispute support. You see the total before you pay, and no tax is added.
 • Meet up and "Zoink It": the lender photographs the item at pickup, the renter photographs it at return, and both of you tap Zoink It within the same five minutes to confirm each handoff.
 
 DEPOSITS, IF THE LENDER WANTS ONE
@@ -49,7 +49,7 @@ Lenders can choose to hold a security deposit (we suggest 30% of the item's valu
 
 FOR LENDERS
 • You set the price, whether to take a deposit and how much.
-• Zoink's commission is 15% of the rental price (minimum $2), taken from your payout. Nothing is ever taken from deposits.
+• Lenders keep 85% of every rental: Zoink's commission is 15% of the rental price (minimum $2), taken from your payout. The renter's service fee never comes out of your payout, and nothing is ever taken from deposits.
 • Payouts go to your Stripe account 24 hours after the item is returned.
 
 BUILT FOR CAMPUS
