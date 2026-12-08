@@ -214,6 +214,9 @@ export interface BookingResponse {
   depositAmount: number
   commissionAmount: number
   ownerPayout: number
+  /** The renter's service fee, snapshotted at request time and charged on top
+   *  of totalPrice. 0 on bookings requested before the fee existed. */
+  renterFee: number
   insuranceOptIn: boolean
   insuranceFee: number
   hstAmount: number

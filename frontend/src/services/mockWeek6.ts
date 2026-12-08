@@ -1,5 +1,5 @@
 import { Booking, BookingStatus, Conversation, Dispute, ListingPreview, Message, PendingReview, SubmittedReviewResult, User } from '../types'
-import { calculateCommission, calculateOwnerPayout } from '@zoink/shared'
+import { calculateCommission, calculateOwnerPayout, calculateRenterFee } from '@zoink/shared'
 import { CreateBookingPayload } from './bookingsApi'
 import { CreateDisputePayload } from './disputesApi'
 import { demoProfile, publicProfiles, toDemoUser } from './mockProfiles'
@@ -281,6 +281,7 @@ function toBooking(seed: BookingSeed): Booking {
     depositAmount,
     commissionAmount,
     ownerPayout: calculateOwnerPayout(totalPrice),
+    renterFee: calculateRenterFee(totalPrice),
     insuranceOptIn: false,
     insuranceFee: 0,
     hstAmount,
@@ -537,6 +538,7 @@ export async function mockCreateBooking(data: CreateBookingPayload) {
     depositAmount,
     commissionAmount,
     ownerPayout: calculateOwnerPayout(totalPrice),
+    renterFee: calculateRenterFee(totalPrice),
     insuranceOptIn: false,
     insuranceFee,
     hstAmount,

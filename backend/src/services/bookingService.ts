@@ -49,6 +49,7 @@ const bookingSelect = {
   insuranceOptIn: true,
   insuranceFee: true,
   hstAmount: true,
+  renterFeeCents: true,
   stripePaymentIntentId: true,
   stripeDepositPaymentIntentId: true,
   depositStatus: true,
@@ -250,6 +251,8 @@ function toBookingResponse(rawBooking: any, userId?: string): BookingResponse {
     // predates the snapshot columns.
     commissionAmount: Number(booking.commissionAmount ?? calculateCommission(totalPrice)),
     ownerPayout: Number(booking.ownerPayout ?? calculateOwnerPayout(totalPrice)),
+    // Snapshotted at request time; 0 on bookings requested before the fee.
+    renterFee: (booking.renterFeeCents ?? 0) / 100,
     insuranceOptIn: booking.insuranceOptIn,
     insuranceFee: Number(booking.insuranceFee ?? 0),
     // Not yet paid for: no HST will be charged (D-2), whatever was snapshotted.
@@ -457,7 +460,7 @@ export async function createBooking(renterId: string, input: CreateBookingInput)
   assertDepositRentalLength(Number(listing.depositAmount), rentalDays)
 
   // The same quote the request screen previews (@zoink/shared quoteRental).
-  const { totalPrice, depositAmount, commissionAmount, ownerPayout, hstAmount } = quoteRental(
+  const { totalPrice, depositAmount, commissionAmount, ownerPayout, renterFee, hstAmount } = quoteRental(
     Number(listing.dailyPrice),
     rentalDays,
     Number(listing.depositAmount)
@@ -513,6 +516,9 @@ export async function createBooking(renterId: string, input: CreateBookingInput)
         depositAmount: toDecimal(depositAmount),
         commissionAmount: toDecimal(commissionAmount),
         ownerPayout: toDecimal(ownerPayout),
+        // The renter's service fee, locked in now like every other price
+        // field: a later change to the rate never touches this booking.
+        renterFeeCents: Math.round(renterFee * 100),
         insuranceOptIn,
         insuranceFee: toDecimal(insuranceFee),
         hstAmount: toDecimal(hstAmount),

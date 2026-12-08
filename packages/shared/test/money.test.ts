@@ -74,11 +74,12 @@ test('large subtotals: plain 15%, in whole cents', () => {
   assert.equal(calculateOwnerPayout(999.99), 849.99)
 })
 
-test('no HST: the renter is charged the rent only (D-2)', () => {
+test('no HST: the renter is charged the rent and the service fee only (D-2)', () => {
   const quote = quoteRental(20, 5, 150)
   assert.equal(quote.totalPrice, 100)
   assert.equal(quote.hstAmount, 0)
-  assert.equal(quote.chargedAtPickup, 100, 'the deposit is not part of what is captured at pickup')
+  assert.equal(quote.renterFee, 7.5)
+  assert.equal(quote.chargedAtPickup, 107.5, 'the deposit is not part of what is captured at pickup')
   assert.equal(quote.depositAmount, 150)
 })
 
@@ -107,7 +108,7 @@ test('property: every quote is whole cents and its lines add up exactly', () => 
 
       // Rental total is exactly daily rate x days.
       assert.equal(totalCents, dailyCents * days)
-      for (const field of [q.totalPrice, q.hstAmount, q.commissionAmount, q.ownerPayout, q.chargedAtPickup] as const) {
+      for (const field of [q.totalPrice, q.hstAmount, q.commissionAmount, q.ownerPayout, q.renterFee, q.chargedAtPickup] as const) {
         assert.ok(Math.abs(field * 100 - Math.round(field * 100)) < 1e-6, `${field} is not whole cents`)
       }
 
@@ -115,8 +116,10 @@ test('property: every quote is whole cents and its lines add up exactly', () => 
       assert.equal(cents(q.commissionAmount) + cents(q.ownerPayout), totalCents)
       assert.ok(q.commissionAmount >= 0 && q.ownerPayout <= q.totalPrice)
 
-      // What the renter is charged at pickup is the rent, to the cent; no HST.
-      assert.equal(cents(q.chargedAtPickup), totalCents)
+      // What the renter is charged at pickup is the rent plus the service fee
+      // (7.5% half-up, $1 minimum, on the rent alone), to the cent; no HST.
+      assert.equal(cents(q.renterFee), Math.max(100, halfUp(totalCents * 75, 1000)))
+      assert.equal(cents(q.chargedAtPickup), totalCents + cents(q.renterFee))
       assert.equal(q.hstAmount, 0)
 
       // Rounding: commission is exact half-up to the cent, including on an

@@ -40,7 +40,7 @@ import { BookingStatus, DepositStatus, PaymentStatus, Prisma, ReviewObligationSt
 import prisma from '../utils/prisma'
 import { CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION } from '../config/legal'
 import { getRentalDays, roundCurrency } from '../services/bookingUtils'
-import { torontoDayKey } from '@zoink/shared'
+import { calculateRenterFeeCents, torontoDayKey } from '@zoink/shared'
 import { calculateCommission, calculateOwnerPayout } from '../services/paymentService'
 import { submitReview } from '../services/reviewService'
 
@@ -196,6 +196,7 @@ function pricing(dailyPrice: number, depositAmount: number, startDate: Date, end
     depositAmount: new Prisma.Decimal(depositAmount),
     commissionAmount: new Prisma.Decimal(calculateCommission(totalPrice)),
     ownerPayout: new Prisma.Decimal(calculateOwnerPayout(totalPrice)),
+    renterFeeCents: calculateRenterFeeCents(Math.round(totalPrice * 100)),
   }
 }
 

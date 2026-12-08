@@ -141,6 +141,7 @@ export interface Booking {
   insuranceOptIn: boolean;
   insuranceFee: string;
   hstAmount: string;
+  renterFeeCents: number;
   stripePaymentIntentId: string | null;
   stripeDepositPaymentIntentId: string | null;
   depositStatus: DepositStatus | null;

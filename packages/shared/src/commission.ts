@@ -52,6 +52,29 @@ export function calculateOwnerPayout(totalPrice: number) {
   return (cents - calculateCommissionCents(cents)) / 100
 }
 
+/** The renter's service fee in whole cents on a rental subtotal in whole cents:
+ *  7.5% half-up, at least $1.00. Charged on top of the rent, so unlike the
+ *  commission it is not capped at the subtotal. */
+export function calculateRenterFeeCents(subtotalCents: number) {
+  if (subtotalCents <= 0) return 0
+  return Math.max(RENTER_FEE_MIN_CENTS, applyRateHalfUp(subtotalCents, RENTER_FEE_RATE))
+}
+
+/** The renter's service fee in dollars on a rental subtotal in dollars. */
+export function calculateRenterFee(totalPrice: number) {
+  return calculateRenterFeeCents(dollarsToCents(totalPrice)) / 100
+}
+
+/** The service-fee share of a refund of `refundCents` out of a charge of
+ *  `chargedCents` that included `renterFeeCents` of service fee: the same
+ *  proportion of the fee as the refund is of the charge, rounded half-up and
+ *  never more than the fee. A full refund returns the whole fee. */
+export function renterFeeShareOfRefundCents(refundCents: number, chargedCents: number, renterFeeCents: number) {
+  if (refundCents <= 0 || chargedCents <= 0 || renterFeeCents <= 0) return 0
+  if (refundCents >= chargedCents) return renterFeeCents
+  return Math.min(renterFeeCents, Math.floor((2 * refundCents * renterFeeCents + chargedCents) / (2 * chargedCents)))
+}
+
 /** True when the $2 minimum (not 15%) set the commission on this subtotal. */
 export function commissionIsMinimum(totalPrice: number) {
   const cents = dollarsToCents(totalPrice)
