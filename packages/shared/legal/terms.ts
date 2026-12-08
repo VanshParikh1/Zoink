@@ -7,7 +7,7 @@ export const TERMS_VERSION = '1.0'
 export const TERMS_TEXT = `# Zoink — Terms of Service
 
 **Effective date:** September 8, 2026
-**Last updated:** November 30, 2026
+**Last updated:** December 8, 2026
 
 ---
 
@@ -120,7 +120,7 @@ Failing to return an item by the agreed return time may result in additional cha
 
 ## 9. Cancellations
 
-**Either party may cancel a confirmed booking at any time before the rental start time, in the app, at no cost.** The Renter is refunded in full — the rental price and the security deposit hold are both released. No fee is charged to either side.
+**Either party may cancel a confirmed booking at any time before the rental start time, in the app, at no cost.** The Renter is refunded in full — the rental price, the service fee, and the security deposit hold are all released. No fee is charged to either side.
 
 Once the rental start time has passed, the booking is no longer cancellable. If the Renter does not collect the item, the rental is treated as having gone ahead and the normal rules apply.
 
@@ -136,17 +136,21 @@ All payments, deposit authorizations, and payouts are handled by **Stripe**. Zoi
 
 ### 10.2 What a Renter pays
 
-A Renter pays the rental price for the booked dates. That is all. **No sales tax is added, there is no separate service fee charged to Renters, and there is no protection or insurance fee.**
+A Renter pays the rental price for the booked dates plus a **service fee of 7.5% of the rental price (minimum $1)** per booking. The service fee covers secure payments, deposit holds, verified students and dispute support. It is shown, with the total, before the Renter pays. **No sales tax is added, and there is no protection or insurance fee.**
+
+The service fee is charged on the rental price only. It is **never** charged on a security deposit or on damage compensation, and it is not part of the Owner's payout. Like the commission, it is locked in when the booking is requested.
+
+If a booking is cancelled or refunded in full, the service fee is refunded in full. If a rental payment is refunded in part (for example, after a dispute), the same share of the service fee is refunded with it.
 
 Separately, if the Owner set one, a **security deposit** in the amount set by the Owner is authorized (held) against the Renter's payment method when the Renter pays. A deposit hold is not a charge, but it does reduce your available credit until it is released. Because a card hold only lasts a limited time, a booking with a security deposit can be **at most 3 days** long, and the Renter can pay for it **no earlier than 24 hours before the rental starts**. The handoff at pickup cannot go ahead until the Renter's payment, including any deposit hold, has gone through.
 
 ### 10.3 What an Owner receives — the commission
 
-Zoink charges a commission to the Owner only. It is deducted from the Owner's payout. The commission is **15% of the rental price (minimum $2)** per booking. If the rental price is less than $2, the commission is the full rental price.
+Zoink charges Owners a commission. It is deducted from the Owner's payout. The commission is **15% of the rental price (minimum $2)** per booking. If the rental price is less than $2, the commission is the full rental price.
 
 The commission is locked in at the time the booking is requested and shown to the Owner before they accept. The Owner's net payout is displayed in the app before acceptance.
 
-Commission is charged on the rental price only. It is **never** charged on a security deposit or on damage compensation.
+Commission is charged on the rental price only. It is **never** charged on a security deposit, on damage compensation, or on the Renter's service fee. The Renter's service fee does not reduce the Owner's payout: Owners keep 85% of every rental price (less where the $2 minimum applies).
 
 ### 10.4 Payouts
 
@@ -156,11 +160,11 @@ We may delay or withhold a payout while a dispute, a suspected fraud review, or 
 
 ### 10.5 Taxes
 
-Zoink does not add HST or any other sales tax at checkout; the rental price is the full amount the Renter pays. As an Owner, you are responsible for determining and meeting your own tax obligations on rental income, including whether you are required to register for and collect HST.
+Zoink does not add any sales tax at checkout; the rental price plus the service fee is the full amount the Renter pays. As an Owner, you are responsible for determining and meeting your own tax obligations on rental income, including whether you are required to register for and collect sales tax.
 
 ### 10.6 Changing fees
 
-We may change the commission structure in the future. Any change applies only to bookings requested after the change takes effect, and we will give you notice as required by section 18.
+We may change the commission or the service fee in the future. Any change applies only to bookings requested after the change takes effect, and we will give you notice as required by section 18.
 
 ## 11. Security deposits and damage claims
 
