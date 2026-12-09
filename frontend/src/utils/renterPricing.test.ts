@@ -30,3 +30,10 @@ test('a booking total is its snapshotted rental + service fee, to the cent', () 
   // A booking requested before the fee existed has none.
   assert.equal(bookingCharge({ totalPrice: 40, renterFee: 0, insuranceFee: 0 }).total, 40)
 })
+
+test('a booking charged with the old sales tax shows what was charged, with no tax line', () => {
+  // $40 rental, no fee, $5.20 HST charged before tax was dropped.
+  const charge = bookingCharge({ totalPrice: 40, renterFee: 0, insuranceFee: 0, chargedTotal: 45.2 })
+  assert.deepEqual(charge, { rental: 40, serviceFee: 0, total: 45.2 })
+  assert.deepEqual(renterPriceRows(charge).map((row) => row.label), ['Rental', 'Service fee'])
+})

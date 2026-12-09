@@ -185,6 +185,7 @@ describe('older unpaid bookings carrying HST', () => {
     const res = await pay(booking.id)
     assert.equal(res.status, 200, JSON.stringify(res.body))
     assert.ok(!('hstAmount' in res.body), 'no tax field in a booking response')
+    assert.equal(res.body.chargedTotal, 40, 'the Total is the rent only')
     assert.equal((await stripeClient().paymentIntents.retrieve(res.body.stripePaymentIntentId)).amount, 4000)
     assert.equal(Number((await getTestPrisma().booking.findUniqueOrThrow({ where: { id: booking.id } })).hstAmount), 0)
   })
@@ -219,6 +220,7 @@ describe('older unpaid bookings carrying HST', () => {
     const res = await supertest(getApp()).get(`/bookings/${booking.id}`).set('Authorization', `Bearer ${renter.token}`)
     assert.equal(res.status, 200)
     assert.ok(!('hstAmount' in res.body))
+    assert.equal(res.body.chargedTotal, 40, 'not charged yet, so the HST is not in the Total')
   })
 
   test('a booking already confirmed with HST keeps it on record, but no response shows it', async () => {
@@ -229,5 +231,18 @@ describe('older unpaid bookings carrying HST', () => {
     assert.ok(!('hstAmount' in res.body))
     const row = await getTestPrisma().booking.findUniqueOrThrow({ where: { id: booking.id } })
     assert.equal(Number(row.hstAmount), 5.2, 'what was charged stays on the booking record')
+  })
+
+  test("a booking charged with HST shows what was charged as its Total, with no tax field", async () => {
+    const booking = await createAcceptedBooking()
+    await getTestPrisma().booking.update({
+      where: { id: booking.id },
+      data: { status: BookingStatus.COMPLETED, paymentStatus: PaymentStatus.CAPTURED },
+    })
+    const res = await supertest(getApp()).get(`/bookings/${booking.id}`).set('Authorization', `Bearer ${renter.token}`)
+    assert.equal(res.status, 200)
+    assert.ok(!('hstAmount' in res.body))
+    assert.equal(res.body.totalPrice, 40)
+    assert.equal(res.body.chargedTotal, 45.2, 'the $40 rent + the $5.20 HST that was charged')
   })
 })

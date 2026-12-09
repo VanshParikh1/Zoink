@@ -217,6 +217,10 @@ export interface BookingResponse {
   /** The renter's service fee, snapshotted at request time and charged on top
    *  of totalPrice. 0 on bookings requested before the fee existed. */
   renterFee: number
+  /** What the rent payment charges (or holds) in dollars, deposit excluded:
+   *  rental + service fee + insurance, plus the legacy sales tax still on the
+   *  record of bookings charged before it was dropped. The renter's "Total". */
+  chargedTotal: number
   insuranceOptIn: boolean
   insuranceFee: number
   stripePaymentIntentId: string | null

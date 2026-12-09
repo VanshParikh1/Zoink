@@ -231,6 +231,19 @@ async function dropUnchargedHst(tx: Prisma.TransactionClient, booking: any) {
   booking.hstAmount = new Prisma.Decimal(0)
 }
 
+// Before Pay/Confirm, dropUnchargedHst will still zero a legacy HST amount,
+// and a booking that never got that far was never charged it.
+const HST_NOT_YET_CHARGED_STATUSES: BookingStatus[] = [BookingStatus.PENDING, BookingStatus.ACCEPTED, BookingStatus.DECLINED]
+const NO_PAYMENT_TAKEN: PaymentStatus[] = [PaymentStatus.PENDING_AUTH, PaymentStatus.FAILED]
+
+/** The renter's Total, in cents: getRentalAuthorizationAmount, with the legacy
+ *  hstAmount only where it was actually charged (or held) before D-2. */
+function renterChargedCents(booking: any): number {
+  const hstCharged =
+    !HST_NOT_YET_CHARGED_STATUSES.includes(booking.status) && !NO_PAYMENT_TAKEN.includes(booking.paymentStatus)
+  return getRentalAuthorizationAmount(hstCharged ? booking : { ...booking, hstAmount: 0 })
+}
+
 function toBookingResponse(rawBooking: any, userId?: string): BookingResponse {
   const booking = { ...rawBooking, listing: listingForViewer(rawBooking, userId) }
   const isRenter = userId !== undefined && userId === booking.renterId
@@ -253,6 +266,9 @@ function toBookingResponse(rawBooking: any, userId?: string): BookingResponse {
     ownerPayout: Number(booking.ownerPayout ?? calculateOwnerPayout(totalPrice)),
     // Snapshotted at request time; 0 on bookings requested before the fee.
     renterFee: (booking.renterFeeCents ?? 0) / 100,
+    // What the rent payment charges, so a booking charged with the old sales
+    // tax shows the amount on the renter's statement.
+    chargedTotal: renterChargedCents(booking) / 100,
     insuranceOptIn: booking.insuranceOptIn,
     insuranceFee: Number(booking.insuranceFee ?? 0),
     // Each party sees only their own Stripe ids: the renter's payment, the
