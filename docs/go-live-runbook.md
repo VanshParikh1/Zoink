@@ -1,35 +1,33 @@
 # Go-live runbook: real money on iOS
 
-Order matters. Steps marked **Vansh** need dashboard access or keys. Written 2026-12-09.
+Go-live: **Thursday 2026-12-10**, iOS only, all 6 universities. Order matters. Steps marked **Vansh** need dashboard access or keys. Written 2026-12-09.
 
-State checked 2026-12-09: the live Stripe account (`acct_1TbTr4BUcrhEurH6`) is verified with charges and payouts enabled, but live mode has **no webhook endpoint and no connected accounts**. The App Store app (6796438083) is approved but **not publicly listed** in Canada.
+State checked 2026-12-09: the live Stripe account (`acct_1TbTr4BUcrhEurH6`) is verified with charges and payouts enabled, but live mode had no connected accounts. The live webhook endpoint now exists (created 2026-12-09, `we_1UkdHVBUcrhEurH62aQYcr7R`, same events and API version as the sandbox endpoint). The App Store app (6796438083) is approved but **not publicly listed** in Canada.
 
 ## 1. Stripe live mode (Vansh, Dashboard, live mode toggle on)
 
 1. **Connect › Get started**: platform profile (marketplace, you collect fees, Express accounts, Canada). Branding: name Zoink, icon, brand colour `#6DD832`.
 2. **Settings › Public details**: support email `zoinksupport@gmail.com`, support URL `https://zoinkit.app/support.html`, website `https://zoinkit.app`.
-3. **Developers › Webhooks › Add endpoint**: `https://<railway backend domain>/stripe/webhook`, events:
-   - `payment_intent.amount_capturable_updated`
-   - `payment_intent.succeeded`
-   - `payment_intent.payment_failed`
-   - `payment_intent.canceled`
-   - `charge.refunded`
-   - `refund.succeeded`
+3. **Developers › Webhooks**: the live endpoint `https://backend-production-7b3f.up.railway.app/stripe/webhook` is already there. Open it and **Reveal** the signing secret (`whsec_…`) for step 3.
 
-   Copy the signing secret (`whsec_…`).
+## 2. Wipe production (Thursday, right before the key swap)
 
-## 2. Clear test-mode ids from production (dry run first)
+Back up first: Railway › Postgres › Backups › create one.
 
-From `backend/`, on your Mac, with the Railway **public** database URL:
+From `backend/`, with the Railway **public** database URL:
 
 ```bash
-CUTOVER_TEST_SECRET_KEY='sk_test_…' DATABASE_URL='<Railway public URL>' \
-  npx ts-node src/scripts/liveStripeCutover.ts --confirm-remote
+DATABASE_URL='<Railway public URL>' npx ts-node src/scripts/launchWipe.ts --confirm-remote
 ```
 
-Read the output: it lists each user whose saved test customer or payout account will be cleared, and each in-flight test booking that will be cancelled or closed. Then run the same command with `--apply`. It's safe to re-run: it only touches ids that exist in Stripe **test** mode.
+That's a dry run: it prints how many rows each table will lose and which account is kept. Then:
 
-Back up the database first (Railway › Postgres › Backups).
+```bash
+DATABASE_URL='<Railway public URL>' WIPE_CONFIRM=wipe-production \
+  npx ts-node src/scripts/launchWipe.ts --confirm-remote --apply
+```
+
+Everything goes except the migration history and `vansh.parikh@mail.utoronto.ca`, which is made ADMIN and loses its test-mode Stripe ids. If that account doesn't exist yet, every user is deleted: register it in the app, then `npm run admin:grant -- --email=vansh.parikh@mail.utoronto.ca` with the same `DATABASE_URL`.
 
 ## 3. Swap keys (Vansh)
 
@@ -54,7 +52,7 @@ Between two of your own accounts (owner on one phone, renter on another):
 
 ## After launch
 
-- The reviewer seed (`seedReviewerAccount.ts`) refuses live keys, so App Review of a future **native** build needs a plan (a real-card demo with a refund, or a test-mode reviewer path). OTA updates don't go through review.
+- Don't run `seedReviewerAccount.ts` on production again: it refuses live keys and would recreate demo users. The reviewer seed (`seedReviewerAccount.ts`) refuses live keys, so App Review of a future **native** build needs a plan (a real-card demo with a refund, or a test-mode reviewer path). OTA updates don't go through review.
 - Watch Sentry and Stripe › Webhooks daily for the first week.
 - Android: start the Play closed test (12 testers × 14 days) — see `claude/playstore-prep-status.md`.
 - Lawyer review of `legal/terms.md` and `legal/privacy.md`.
