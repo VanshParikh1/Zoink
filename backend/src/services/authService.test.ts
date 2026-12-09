@@ -77,6 +77,15 @@ test('registerUser stamps all five acceptance columns from a single timestamp', 
   assert.equal(result.user.email, 'student@mail.utoronto.ca')
 })
 
+test('registerUser accepts Terms 1.0 from an older app build and records the version accepted', async () => {
+  let capturedData: any = null
+  stubHappyPathCollaborators((args) => { capturedData = args.data })
+
+  await registerUser('student@mail.utoronto.ca', 'password123', 'Ada', 'Lovelace', '+14165550192', 'UOFT', '1.0', CURRENT_PRIVACY_VERSION, true)
+
+  assert.equal(capturedData.termsVersion, '1.0')
+})
+
 test('registerUser rejects a stale acceptedTermsVersion with 400 and never creates a user row', async () => {
   let createCalled = false
   stubHappyPathCollaborators(() => { createCalled = true })

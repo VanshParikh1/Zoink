@@ -31,6 +31,10 @@ test('a booking total is its snapshotted rental + service fee, to the cent', () 
   assert.equal(bookingCharge({ totalPrice: 40, renterFee: 0, insuranceFee: 0 }).total, 40)
 })
 
+test('a booking from a server that predates the fee shows no fee, not NaN', () => {
+  assert.deepEqual(bookingCharge({ totalPrice: 40, insuranceFee: 0 }), { rental: 40, serviceFee: 0, total: 40 })
+})
+
 test('a booking charged with the old sales tax shows what was charged, with no tax line', () => {
   // $40 rental, no fee, $5.20 HST charged before tax was dropped.
   const charge = bookingCharge({ totalPrice: 40, renterFee: 0, insuranceFee: 0, chargedTotal: 45.2 })

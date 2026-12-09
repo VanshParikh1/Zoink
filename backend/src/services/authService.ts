@@ -13,7 +13,7 @@ import {
 import { CURRENT_TERMS_VERSION, CURRENT_PRIVACY_VERSION } from '../config/legal'
 import { hasPlusInLocalPart, normalizeEmail, PLUS_ADDRESS_MESSAGE } from '../utils/email'
 import { deleteUnverifiedAccounts } from './unverifiedAccounts'
-import { redactText, type University } from '@zoink/shared'
+import { ACCEPTED_TERMS_VERSIONS, redactText, type University } from '@zoink/shared'
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -104,11 +104,13 @@ export async function registerUser(
   acceptedPrivacyVersion: string,
   ageAttested: boolean
 ) {
-  // 1. Reject a stale client — it means the user was never shown the terms
-  // version we actually require, so their acceptance wouldn't cover it.
+  // 1. Reject a stale client — it means the user was never shown a terms
+  // version we still accept, so their acceptance wouldn't cover it. Terms
+  // versions that still count (ACCEPTED_TERMS_VERSIONS) are accepted, so an
+  // app build from before a non-material bump can still sign up.
   // (The university/email domain match is enforced structurally in
   // RegisterSchema — see auth.schema.ts — before this ever runs.)
-  if (acceptedTermsVersion !== CURRENT_TERMS_VERSION || acceptedPrivacyVersion !== CURRENT_PRIVACY_VERSION) {
+  if (!ACCEPTED_TERMS_VERSIONS.includes(acceptedTermsVersion) || acceptedPrivacyVersion !== CURRENT_PRIVACY_VERSION) {
     throw new BadRequestError('Please update the app to continue — our terms have changed.')
   }
 

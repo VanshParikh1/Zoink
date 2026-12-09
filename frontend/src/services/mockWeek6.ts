@@ -722,6 +722,7 @@ export async function mockCreateDispute(data: CreateDisputePayload): Promise<Dis
     status: 'OPEN',
     resolutionNotes: null,
     refundAmountCents: null,
+    refundTarget: null,
     resolvedByAdminId: null,
     createdAt: now,
     updatedAt: now,

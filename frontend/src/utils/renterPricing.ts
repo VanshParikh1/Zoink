@@ -25,11 +25,13 @@ const cents = (value: number) => Math.round(value * 100)
  *  charged with the old sales tax shows the amount on the renter's statement
  *  without a tax line. Insurance is never sold (terms.md §12) but is still
  *  added if a row carries it. */
-export function bookingCharge(booking: { totalPrice: number; renterFee: number; insuranceFee: number; chargedTotal?: number | null }): RenterCharge {
+export function bookingCharge(booking: { totalPrice: number; renterFee?: number | null; insuranceFee: number; chargedTotal?: number | null }): RenterCharge {
+  // A server from before the fee sends neither renterFee nor chargedTotal.
+  const serviceFee = booking.renterFee ?? 0
   return {
     rental: booking.totalPrice,
-    serviceFee: booking.renterFee,
-    total: booking.chargedTotal ?? (cents(booking.totalPrice) + cents(booking.renterFee) + cents(booking.insuranceFee)) / 100,
+    serviceFee,
+    total: booking.chargedTotal ?? (cents(booking.totalPrice) + cents(serviceFee) + cents(booking.insuranceFee ?? 0)) / 100,
   }
 }
 
