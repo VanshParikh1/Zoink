@@ -4,5 +4,5 @@
 // text in packages/shared/legal/ (see packages/shared/scripts/syncLegal.ts)
 // and the re-acceptance gate in frontend/src/navigation/index.tsx picks up
 // the new version automatically.
-export const CURRENT_TERMS_VERSION = '1.0'
+export const CURRENT_TERMS_VERSION = '1.1'
 export const CURRENT_PRIVACY_VERSION = '1.0'

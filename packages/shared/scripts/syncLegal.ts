@@ -33,7 +33,7 @@ export const ${textConstName} = \`${escaped}\`
 function main() {
   fs.mkdirSync(LEGAL_OUT_DIR, { recursive: true })
 
-  const terms = generate('terms.md', 'TERMS_VERSION', 'TERMS_TEXT', '1.0')
+  const terms = generate('terms.md', 'TERMS_VERSION', 'TERMS_TEXT', '1.1')
   fs.writeFileSync(path.join(LEGAL_OUT_DIR, 'terms.ts'), terms)
 
   const privacy = generate('privacy.md', 'PRIVACY_VERSION', 'PRIVACY_TEXT', '1.0')

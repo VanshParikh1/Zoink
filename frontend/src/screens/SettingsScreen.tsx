@@ -54,6 +54,7 @@ export default function SettingsScreen() {
   useRefreshOnFocus(queryKeys.myProfile(user?.id ?? ''), Boolean(user?.id))
   const email = profileQuery.data?.email ?? null
   const termsAcceptedAt = profileQuery.data?.termsAcceptedAt ?? null
+  const acceptedTermsVersion = profileQuery.data?.termsVersion ?? TERMS_VERSION
   const loading = profileQuery.isPending && !isWaitingOffline(profileQuery)
   // Toggles change at once and roll back if the save fails.
   const [prefs, setPrefs] = useState<NotificationPreferences | null>(null)
@@ -236,7 +237,7 @@ export default function SettingsScreen() {
               label="Terms of Service & Privacy Policy"
               value={
                 termsAcceptedAt
-                  ? `Accepted Terms v${TERMS_VERSION} on ${formatDayOf(termsAcceptedAt, 'long')}`
+                  ? `Accepted Terms v${acceptedTermsVersion} on ${formatDayOf(termsAcceptedAt, 'long')}`
                   : 'You have not yet accepted the current Terms.'
               }
               onPress={() => nav.navigate('TermsAcceptance', { mode: 'view' })}

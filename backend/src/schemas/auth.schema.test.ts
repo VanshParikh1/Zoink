@@ -11,7 +11,7 @@ function register(email: string, university: string) {
       lastName: 'Lee',
       phone: '416-555-0192',
       university,
-      acceptedTermsVersion: '1.0',
+      acceptedTermsVersion: '1.1',
       acceptedPrivacyVersion: '1.0',
       ageAttested: true,
     },

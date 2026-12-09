@@ -2,7 +2,7 @@ import React from 'react'
 import { createNavigationContainerRef, NavigationContainer, StackActions } from '@react-navigation/native'
 import { createNativeStackNavigator, NativeStackNavigationOptions, NativeStackNavigationProp } from '@react-navigation/native-stack'
 import type { ParamListBase, RouteProp } from '@react-navigation/native'
-import { TERMS_VERSION, PRIVACY_VERSION, University } from '@zoink/shared'
+import { needsLegalReacceptance, University } from '@zoink/shared'
 import { useAuth } from '../context/AuthContext'
 import LoadingGate from '../components/mockup/LoadingGate'
 import { getFirstPendingReview } from '../services/reviewsApi'
@@ -240,7 +240,7 @@ export default function Navigation({ fontsReady }: { fontsReady: boolean }) {
           <Stack.Screen name="VerificationGate" component={VerificationGateScreen} />
           <Stack.Screen name="VerifyEmail" component={VerifyEmailScreen} />
         </Stack.Navigator>
-      ) : user.termsVersion !== TERMS_VERSION || user.privacyVersion !== PRIVACY_VERSION ? (
+      ) : needsLegalReacceptance(user.termsVersion, user.privacyVersion) ? (
         <Stack.Navigator screenOptions={stackOptions} screenLayout={screenLayout}>
           <Stack.Screen
             name="TermsAcceptance"

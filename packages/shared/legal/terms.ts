@@ -2,7 +2,7 @@
 // Source: legal/terms.md
 // Regenerate with: npm run generate (packages/shared/scripts/syncLegal.ts)
 
-export const TERMS_VERSION = '1.0'
+export const TERMS_VERSION = '1.1'
 
 export const TERMS_TEXT = `# Zoink — Terms of Service
 
