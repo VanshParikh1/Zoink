@@ -469,6 +469,11 @@ model Dispute {
   // RESOLVED_REFUND bookings from auto-payout entirely regardless of amount, so this
   // is the number a human uses for the owner's manual remaining payout.
   refundAmountCents Int?
+  // What a RESOLVED_REFUND acted on: RENT (a refund of the rent payment) or
+  // DEPOSIT (a charge captured from the deposit hold, or its release, which
+  // records 0). Only RENT rows count toward what's already been refunded.
+  // Null for every other resolution.
+  refundTarget      DisputeRefundTarget?
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
   resolvedAt        DateTime?
@@ -593,6 +598,11 @@ enum DisputeStatus {
   RESOLVED_REFUND
   RESOLVED_NO_ACTION
   DISMISSED
+}
+
+enum DisputeRefundTarget {
+  RENT
+  DEPOSIT
 }
 
 enum DisputeReason {

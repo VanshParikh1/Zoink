@@ -146,6 +146,7 @@ export async function closeOutBooking(bookingId: string, adminId: string, notes:
           resolvedByAdminId: adminId,
           resolvedAt: new Date(),
           refundAmountCents: cents,
+          refundTarget: 'DEPOSIT',
         },
       })
       await tx.booking.update({

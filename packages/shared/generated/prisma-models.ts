@@ -16,6 +16,8 @@ export type DepositStatus = "AUTHORIZED" | "CAPTURED" | "RELEASED";
 
 export type DisputeStatus = "NONE" | "OPEN" | "UNDER_REVIEW" | "RESOLVED_REFUND" | "RESOLVED_NO_ACTION" | "DISMISSED";
 
+export type DisputeRefundTarget = "RENT" | "DEPOSIT";
+
 export type DisputeReason = "ITEM_DAMAGED" | "ITEM_NOT_RETURNED" | "ITEM_NOT_AS_DESCRIBED" | "PAYMENT_ISSUE" | "OTHER";
 
 export type ReportTargetType = "USER" | "LISTING" | "MESSAGE";
@@ -317,6 +319,7 @@ export interface Dispute {
   resolutionNotes: string | null;
   resolvedByAdminId: string | null;
   refundAmountCents: number | null;
+  refundTarget: DisputeRefundTarget | null;
   createdAt: string;
   updatedAt: string;
   resolvedAt: string | null;

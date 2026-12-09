@@ -1232,4 +1232,51 @@ describe('F-13 remainder', () => {
     assert.equal(resolved.status, DisputeStatus.RESOLVED_NO_ACTION)
     assert.equal((await stripe.refunds.list({ payment_intent: b.pi })).data.length, 0)
   })
+
+  test('an earlier deposit charge does not count as rent already refunded', async (t) => {
+    if (!stripeAvailable) return t.skip('Stripe unavailable')
+    const Stripe = require('stripe')
+    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: '2025-04-30.basil' })
+    const db = getTestPrisma()
+    const pi = await createAuthorizedStripePaymentIntent(9000)
+    await stripe.paymentIntents.capture(pi)
+    const booking = await createBookingInStatus(BookingStatus.COMPLETED, PaymentStatus.CAPTURED)
+    await db.booking.update({
+      where: { id: booking.id },
+      data: { stripePaymentIntentId: pi, completedAt: new Date(), paymentStatus: PaymentStatus.PAYOUT_PENDING },
+    })
+    // A $27 deposit charge already resolved on this booking, and a dispute about the rent still open.
+    await db.dispute.create({
+      data: {
+        bookingId: booking.id, raisedByUserId: owner.id, reason: 'ITEM_DAMAGED', description: 'Damage found at return.',
+        status: DisputeStatus.RESOLVED_REFUND, resolvedByAdminId: admin.id, resolvedAt: new Date(),
+        refundAmountCents: 2700, refundTarget: 'DEPOSIT',
+      },
+    })
+    const rentDispute = await db.dispute.create({
+      data: { bookingId: booking.id, raisedByUserId: renter.id, reason: 'ITEM_NOT_AS_DESCRIBED', description: 'Not what was described at all.' },
+    })
+
+    // The full $90 is still refundable; before the fix only $63 was.
+    const resolved = await disputeService.resolveDispute(rentDispute.id, admin.id, DisputeStatus.RESOLVED_REFUND, 'Refund the rent.', undefined, 'RENT')
+    assert.equal(resolved.refundAmountCents, 9000)
+    assert.equal(resolved.refundTarget, 'RENT')
+    const refunds = await stripe.refunds.list({ payment_intent: pi })
+    assert.equal(refunds.data[0].amount, 9000)
+    assert.equal((await db.booking.findUniqueOrThrow({ where: { id: booking.id } })).refundedAmountCents, 9000)
+  })
+
+  test('a deposit charge is recorded with refundTarget DEPOSIT, a rent refund with RENT', async (t) => {
+    if (!stripeAvailable) return t.skip('Stripe unavailable')
+    const db = getTestPrisma()
+    const stripeDepositPaymentIntentId = await createAuthorizedStripePaymentIntent(2700)
+    const booking = await createBookingInStatus(BookingStatus.COMPLETED, PaymentStatus.PAYOUT_PENDING, 90)
+    await db.booking.update({
+      where: { id: booking.id },
+      data: { stripeDepositPaymentIntentId, depositStatus: 'AUTHORIZED', completedAt: new Date() },
+    })
+    const dispute = await disputeService.createDispute(booking.id, owner.id, 'ITEM_DAMAGED', 'Scratched lens found at return handoff.')
+    const resolved = await disputeService.resolveDispute(dispute.id, admin.id, DisputeStatus.RESOLVED_REFUND, 'Charge $12.', 1200)
+    assert.equal(resolved.refundTarget, 'DEPOSIT')
+  })
 })

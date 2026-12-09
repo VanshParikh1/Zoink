@@ -280,12 +280,14 @@ export async function resolveDispute(
       // (F-03; see paymentService.getRentalAuthorizationAmount).
       const fullAmountCents = getRentalAuthorizationAmount(dispute.booking)
 
-      // Prior disputes on this SAME booking that already issued a refund reduce what's
-      // left to give back. A null refundAmountCents on an old row predates this field
-      // always being populated and means "the full amount was refunded" (the old default
-      // behavior), so it's treated as fullAmountCents rather than 0.
+      // Prior disputes on this SAME booking that already refunded rent reduce what's
+      // left to give back. A deposit charge is also recorded as RESOLVED_REFUND, but it
+      // came out of the deposit hold, not this payment, so it doesn't count. A null
+      // refundAmountCents on an old row predates this field always being populated and
+      // means "the full amount was refunded" (the old default behavior), so it's treated
+      // as fullAmountCents rather than 0.
       const priorResolvedRefunds = await tx.dispute.findMany({
-        where: { bookingId: dispute.bookingId, status: 'RESOLVED_REFUND', id: { not: disputeId } },
+        where: { bookingId: dispute.bookingId, status: 'RESOLVED_REFUND', refundTarget: 'RENT', id: { not: disputeId } },
         select: { refundAmountCents: true },
       })
       const priorRefundedCents = priorResolvedRefunds.reduce(
@@ -380,7 +382,9 @@ export async function resolveDispute(
         resolutionNotes,
         resolvedByAdminId: adminId,
         resolvedAt: new Date(),
-        ...(status === 'RESOLVED_REFUND' ? { refundAmountCents: refundedCents } : {}),
+        ...(status === 'RESOLVED_REFUND'
+          ? { refundAmountCents: refundedCents, refundTarget: rentalRefundCumulativeCents !== undefined ? 'RENT' : 'DEPOSIT' }
+          : {}),
       }
     })
 
