@@ -21,6 +21,7 @@ import { isBlockedThisSession } from '../services/blockedUsers'
 import Screen from '../components/mockup/Screen'
 import TextField from '../components/mockup/TextField'
 import CategoryChips from '../components/mockup/CategoryChips'
+import Chip from '../components/mockup/Chip'
 import ListingCard, { ListingCardSkeleton } from '../components/mockup/ListingCard'
 import StatePanel from '../components/mockup/StatePanel'
 import { useScrollPerfProbe, useRenderProbe } from '../utils/perfMarks'
@@ -50,6 +51,8 @@ export default function SearchScreen() {
   const [query, setQuery] = useState('')
   const [isResultsState, setIsResultsState] = useState(false)
   const [selectedCategory, setSelectedCategory] = useState('All')
+  // "Campus pickup only": listings picked up on, or brought to, your campus.
+  const [campusOnly, setCampusOnly] = useState(false)
   const scrollProbe = useScrollPerfProbe('search-list')
 
   const [recent, setRecent] = useState<ListingCardItem[]>([])
@@ -57,7 +60,7 @@ export default function SearchScreen() {
   // asks, null if no location is available.
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null | undefined>(undefined)
   // The search actually sent, SEARCH_DEBOUNCE_MS after the last keystroke.
-  const [sent, setSent] = useState<{ query?: string; category?: string } | null>(null)
+  const [sent, setSent] = useState<{ query?: string; category?: string; campusPickup?: boolean } | null>(null)
   const [, setBlockedVersion] = useState(0)
   const fadeAnim = useRef(new Animated.Value(1)).current
   const translateAnim = useRef(new Animated.Value(0)).current
@@ -114,10 +117,14 @@ export default function SearchScreen() {
     }, [])
   )
 
-  const hasText = query.trim().length > 0 || selectedCategory !== 'All'
+  const hasText = query.trim().length > 0 || selectedCategory !== 'All' || campusOnly
   // From the keystroke until its results land, the list shows skeletons
   // instead of flashing "Nothing found" in between.
-  const pendingSearch = hasText && (sent?.query !== (query.trim() || undefined) || sent?.category !== (selectedCategory === 'All' ? undefined : selectedCategory))
+  const pendingSearch =
+    hasText &&
+    (sent?.query !== (query.trim() || undefined) ||
+      sent?.category !== (selectedCategory === 'All' ? undefined : selectedCategory) ||
+      sent?.campusPickup !== (campusOnly || undefined))
   const searching = hasText && (pendingSearch || coords === undefined || results.loading)
 
   useEffect(() => {
@@ -152,10 +159,11 @@ export default function SearchScreen() {
       setSent({
         query: query.trim() || undefined,
         category: selectedCategory === 'All' ? undefined : selectedCategory,
+        campusPickup: campusOnly || undefined,
       })
     }, SEARCH_DEBOUNCE_MS)
     return () => clearTimeout(timer)
-  }, [query, selectedCategory, hasText, isResultsState, fadeAnim, translateAnim])
+  }, [query, selectedCategory, campusOnly, hasText, isResultsState, fadeAnim, translateAnim])
 
   const handleListingPress = (item: ListingCardItem) => {
     haptics.tap()
@@ -223,6 +231,17 @@ export default function SearchScreen() {
         }}
       />
 
+      <View style={[styles.padded, styles.filters]}>
+        <Chip
+          label={campusOnly ? '✓ Campus pickup only' : 'Campus pickup only'}
+          active={campusOnly}
+          onPress={() => {
+            haptics.tap()
+            setCampusOnly((value) => !value)
+          }}
+        />
+      </View>
+
       {!isResultsState && (
         <Animated.View style={[styles.padded, { opacity: fadeAnim, transform: [{ translateY: translateAnim }] }]}>
           {trending.length > 0 ? (
@@ -273,12 +292,19 @@ export default function SearchScreen() {
               ) : (
                 <StatePanel
                   title="Nothing found"
-                  body={selectedCategory !== 'All' ? `No ${selectedCategory.toLowerCase()} listings match this search yet. Try other words, or clear the search to browse.` : 'Try other words or another category.'}
+                  body={
+                    campusOnly && !query.trim() && selectedCategory === 'All'
+                      ? 'No one near you offers campus pickup yet. Turn the filter off to see everything.'
+                      : selectedCategory !== 'All'
+                        ? `No ${selectedCategory.toLowerCase()} listings match this search yet. Try other words, or clear the search to browse.`
+                        : 'Try other words or another category.'
+                  }
                   action={{
                     label: 'Clear search',
                     onPress: () => {
                       setQuery('')
                       setSelectedCategory('All')
+                      setCampusOnly(false)
                     },
                   }}
                 />
@@ -326,6 +352,9 @@ const styles = StyleSheet.create({
   },
   padded: {
     paddingHorizontal: space.screen,
+  },
+  filters: {
+    flexDirection: 'row',
   },
   title: {
     ...type.h1,

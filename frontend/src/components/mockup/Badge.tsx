@@ -62,5 +62,7 @@ const styles = StyleSheet.create({
   },
   text: {
     fontFamily: fonts.bold,
+    // Truncates (numberOfLines) instead of overflowing a badge given a maxWidth.
+    flexShrink: 1,
   },
 })

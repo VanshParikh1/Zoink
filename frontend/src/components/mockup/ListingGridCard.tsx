@@ -1,4 +1,5 @@
 import React from 'react'
+import Feather from '@expo/vector-icons/Feather'
 import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native'
 import { Image } from 'expo-image'
 import { colors } from '../../theme/colors'
@@ -26,7 +27,7 @@ type Props = {
 
 /** Vertical listing card for grids and carousels: square photo, two-line title, price. */
 function ListingGridCard({ listing, width, badge, onPress, style }: Props) {
-  const { priceLine, deposit, imageUrl, accessibilityLabel } = listingDisplay(listing)
+  const { priceLine, deposit, campus, imageUrl, accessibilityLabel } = listingDisplay(listing)
   // The shadow sits in HardShadow's right/bottom padding, so the card itself
   // is the cell width minus the offset.
   const cardWidth = width - SHADOW
@@ -63,6 +64,15 @@ function ListingGridCard({ listing, width, badge, onPress, style }: Props) {
             <Badge label={badge.label} variant={badge.variant} style={styles.depositBadge} />
           ) : deposit ? (
             <Badge label={deposit} variant="lime" style={styles.depositBadge} />
+          ) : null}
+          {/* On the photo, not under the price, so every card in a row stays the same height. */}
+          {campus ? (
+            <Badge
+              label={listing.pickupOnCampus ? 'On campus' : 'Meets on campus'}
+              variant="surface"
+              icon={<Feather name="map-pin" size={11} color={colors.ink} />}
+              style={[styles.campusBadge, { maxWidth: imageSide - space.sm * 2 }]}
+            />
           ) : null}
         </View>
         <View style={styles.body}>
@@ -136,6 +146,11 @@ const styles = StyleSheet.create({
   body: {
     padding: space.md,
     gap: 3,
+  },
+  campusBadge: {
+    position: 'absolute',
+    bottom: space.sm,
+    left: space.sm,
   },
   title: {
     ...type.bodySm,

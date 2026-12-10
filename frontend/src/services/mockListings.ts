@@ -484,6 +484,10 @@ export async function mockCreateListing(data: CreateListingPayload) {
   const listing: ListingBrowseItem = {
     id: `demo-listing-${Date.now()}`,
     ...data,
+    // Demo mode has no campus coordinates; an "On campus" listing sits downtown.
+    latitude: data.latitude ?? 43.6629,
+    longitude: data.longitude ?? -79.3957,
+    city: data.city ?? 'Toronto',
     address: data.address ?? null,
     dailyPrice: String(data.dailyPrice),
     itemValue: '0',
