@@ -389,6 +389,16 @@ export default function MyProfileScreen() {
         <ListRow icon="settings" label="Settings" onPress={() => go(() => nav.navigate('Settings'))} />
       </RowGroup>
 
+      <GroupLabel>Help</GroupLabel>
+      <RowGroup>
+        <ListRow
+          icon="book-open"
+          label="How Zoink works"
+          value="Renting and lending, step by step"
+          onPress={() => go(() => nav.navigate('HowZoinkWorks'))}
+        />
+      </RowGroup>
+
       {user?.role === 'ADMIN' ? (
         <>
           <GroupLabel>Admin</GroupLabel>

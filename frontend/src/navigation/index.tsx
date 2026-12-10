@@ -71,6 +71,8 @@ export type RootStackParamList = {
   Inbox: undefined
   MyProfile: undefined
   Settings: undefined
+  HowZoinkWorks: undefined
+  HowZoinkWorksGuide: { guide: import('../services/guideState').GuideKind }
   PublicProfile: { userId: string }
   ConversationThread: { conversationId: string; title?: string }
   LinkNotFound: undefined
@@ -175,6 +177,8 @@ function VerifiedAppStack() {
       <Stack.Screen name="Inbox" getComponent={() => require('../screens/InboxScreen').default} />
       <Stack.Screen name="MyProfile" getComponent={() => require('../screens/MyProfileScreen').default} />
       <Stack.Screen name="Settings" getComponent={() => require('../screens/SettingsScreen').default} />
+      <Stack.Screen name="HowZoinkWorks" getComponent={() => require('../screens/HowZoinkWorksScreen').default} />
+      <Stack.Screen name="HowZoinkWorksGuide" getComponent={() => require('../screens/HowZoinkWorksGuideScreen').default} />
       <Stack.Screen name="ChangePassword" getComponent={() => require('../screens/ChangePasswordScreen').default} />
       <Stack.Screen 
         name="PublicProfile" 

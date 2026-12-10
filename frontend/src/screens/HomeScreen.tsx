@@ -31,6 +31,11 @@ import { markStartup, useScrollPerfProbe, useRenderProbe } from '../utils/perfMa
 import { prefetchListingHero } from '../utils/cloudinaryImage'
 import { LoadFailedPanel } from '../components/LoadStates'
 import PullToRefresh from '../components/PullToRefresh'
+import InkCard from '../components/mockup/InkCard'
+import Button from '../components/mockup/Button'
+import { useAuth } from '../context/AuthContext'
+import { dismissGuideBanner, useGuideState } from '../services/guideState'
+import { toast } from '../services/toast'
 
 type Nav = NativeStackNavigationProp<RootStackParamList>
 
@@ -69,6 +74,17 @@ export default function HomeScreen() {
   const compactHeadline = width < HEADLINE_COMPACT_BELOW
 
   const queryClient = useQueryClient()
+  const { user } = useAuth()
+  const guideState = useGuideState(user?.id)
+  const showGuideBanner = Boolean(user?.id) && guideState.loaded && !guideState.bannerDismissed
+
+  function hideGuideBanner() {
+    if (!user?.id) return
+    haptics.tap()
+    dismissGuideBanner(user.id)
+    toast.info('No problem. "How Zoink works" is always in Profile › Help.')
+  }
+
   // Null until the first visit has resolved a location (or fallen back).
   const [coords, setCoords] = useState<typeof DEFAULT_COORDS | null>(null)
   const [listWidth, setListWidth] = useState(0)
@@ -155,6 +171,31 @@ export default function HomeScreen() {
             />
           </View>
         </Pressable>
+
+        {showGuideBanner ? (
+          <InkCard style={styles.guideBanner}>
+            <View style={styles.guideTop}>
+              <Text style={styles.guideTitle}>New to Zoink?</Text>
+              <Pressable onPress={hideGuideBanner} hitSlop={12} accessibilityRole="button" accessibilityLabel="Dismiss the guide">
+                <Feather name="x" size={20} color={colors.onInkMuted} />
+              </Pressable>
+            </View>
+            <Text style={styles.guideBody}>See how renting and lending work, step by step. Takes about a minute.</Text>
+            <View style={styles.guideActions}>
+              <Button
+                label="Show me how"
+                size="sm"
+                onPress={() => {
+                  haptics.tap()
+                  nav.navigate('HowZoinkWorks')
+                }}
+              />
+              <Pressable onPress={hideGuideBanner} hitSlop={10} accessibilityRole="button">
+                <Text style={styles.guideLater}>Not now</Text>
+              </Pressable>
+            </View>
+          </InkCard>
+        ) : null}
       </View>
 
       <CategoryChips
@@ -316,6 +357,33 @@ const styles = StyleSheet.create({
     fontSize: HEADLINE_COMPACT_SIZE,
     lineHeight: HEADLINE_COMPACT_SIZE + 4,
     letterSpacing: -1.2,
+  },
+  guideBanner: {
+    marginTop: space.xxl,
+  },
+  guideTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  guideTitle: {
+    ...type.section,
+    color: colors.onInk,
+  },
+  guideBody: {
+    ...type.bodySm,
+    color: colors.onInkMuted,
+  },
+  guideActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xxl,
+    marginTop: space.xs,
+  },
+  guideLater: {
+    ...type.label,
+    color: colors.onInkMuted,
+    textDecorationLine: 'underline',
   },
   quickCard: {
     gap: space.sm,
