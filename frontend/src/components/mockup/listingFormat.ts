@@ -1,9 +1,27 @@
+import { campusShortLabel, type University } from '@zoink/shared'
 import { ListingBrowseItem } from '../../types'
 
 // Display formatting shared by ListingCard (rows) and ListingGridCard (grid).
 
 export type ListingCardData = Pick<ListingBrowseItem, 'title' | 'category' | 'dailyPrice' | 'depositAmount' | 'images'> & {
   distanceKm?: number | null
+  // Campus pickup; missing from servers before 2026-12-10.
+  pickupOnCampus?: boolean
+  meetsOnCampus?: boolean
+  campus?: University | null
+  campusSite?: string | null
+}
+
+/** "On campus · UTM" (picked up there) or "Meets on campus · TMU" (the
+ *  owner brings it), or null for an own-area pickup. */
+export function campusPickupLabel(
+  listing: Pick<ListingCardData, 'pickupOnCampus' | 'meetsOnCampus' | 'campus' | 'campusSite'>
+): string | null {
+  // "UTM" where the school has several campuses, else the school ("TMU").
+  const school = listing.campus ? campusShortLabel(listing.campus, listing.campusSite) : null
+  const base = listing.pickupOnCampus ? 'On campus' : listing.meetsOnCampus ? 'Meets on campus' : null
+  if (!base) return null
+  return school ? `${base} · ${school}` : base
 }
 
 /** The badge on listings the owner has set a deposit for. */
@@ -33,6 +51,7 @@ export function listingDisplay(listing: ListingCardData) {
   // amount is on the listing itself (depositHeld).
   const hasDeposit = Number(listing.depositAmount) > 0
   const deposit = hasDeposit ? DEPOSIT_BACKED : null
+  const campus = campusPickupLabel(listing)
   const depositHeld = hasDeposit ? `${formatDollars(listing.depositAmount)} held` : null
 
   const accessibilityLabel = [
@@ -40,6 +59,7 @@ export function listingDisplay(listing: ListingCardData) {
     `${formatDollars(listing.dailyPrice)} per day`,
     distance ? `${distance} away` : null,
     deposit ? `${formatDollars(listing.depositAmount)} deposit held` : null,
+    campus,
   ]
     .filter(Boolean)
     .join(', ')
@@ -48,6 +68,7 @@ export function listingDisplay(listing: ListingCardData) {
     priceLine: distance ? `${price} · ${distance}` : price,
     deposit,
     depositHeld,
+    campus,
     imageUrl: listing.images?.[0]?.url,
     accessibilityLabel,
   }

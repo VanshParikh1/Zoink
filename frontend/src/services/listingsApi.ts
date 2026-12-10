@@ -28,13 +28,17 @@ export type BrowseListingsParams = {
   lat?: number
   lng?: number
   radius?: number
+  /** Only listings picked up on, or brought to, the viewer's campus. */
+  campusPickup?: boolean
+  /** With campusPickup: only this one of the viewer's school's campuses. */
+  campusSite?: string
 }
 
 const PAGE_SIZE = 20
 
 /** One page of browse/search results (cards only), nearest first when a location is given. */
 export async function browseListingsPage(
-  { query, category, minPrice, maxPrice, lat, lng, radius = 25, limit = PAGE_SIZE }: BrowseListingsParams & { limit?: number },
+  { query, category, minPrice, maxPrice, lat, lng, radius = 25, campusPickup, campusSite, limit = PAGE_SIZE }: BrowseListingsParams & { limit?: number },
   cursor?: string
 ): Promise<Page<ListingCardItem>> {
   if (DEMO_MODE) {
@@ -51,6 +55,8 @@ export async function browseListingsPage(
       latitude: lat,
       longitude: lng,
       radiusKm: lat != null && lng != null ? radius : undefined,
+      campusPickup: campusPickup || undefined,
+      campusSite: campusPickup ? campusSite : undefined,
       limit,
       cursor,
     },
@@ -76,10 +82,15 @@ export type CreateListingPayload = {
   dailyPrice: number
   itemValue?: number
   depositAmount?: number
-  latitude: number
-  longitude: number
-  city: string
+  // Left out for an "On campus" listing (pickupOnCampus), which takes its campus's location.
+  latitude?: number
+  longitude?: number
+  city?: string
   address?: string
+  pickupOnCampus?: boolean
+  meetsOnCampus?: boolean
+  /** Which of the lender's school's campuses (UNIVERSITY_CAMPUSES id). */
+  campusSite?: string
 }
 
 export async function createListing(data: CreateListingPayload): Promise<Listing> {

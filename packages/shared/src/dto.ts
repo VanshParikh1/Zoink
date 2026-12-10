@@ -6,6 +6,7 @@ import type {
   DisputeStatus,
   ReviewRole,
   ReviewObligationStatus,
+  University,
 } from '../generated/prisma-models'
 
 // Narrow, safe user projection used across booking/listing/conversation/review
@@ -42,6 +43,13 @@ export interface ListingResponse {
   longitude: number
   city: string
   address: string | null
+  // Campus pickup (see Listing.pickupOnCampus). Missing from servers older
+  // than 2026-12-10, so the app treats undefined as false / null.
+  pickupOnCampus?: boolean
+  meetsOnCampus?: boolean
+  campus?: University | null
+  // Which of the school's campuses, e.g. "UTM" (UNIVERSITY_CAMPUSES ids).
+  campusSite?: string | null
   createdAt: string
   updatedAt: string
   ownerId: string
@@ -326,7 +334,10 @@ export interface Page<T> {
 }
 
 /** A browse/search result card: GET /listings?limit=… */
-export type ListingCardItem = Pick<ListingResponse, 'id' | 'ownerId' | 'title' | 'category' | 'dailyPrice' | 'depositAmount'> & {
+export type ListingCardItem = Pick<
+  ListingResponse,
+  'id' | 'ownerId' | 'title' | 'category' | 'dailyPrice' | 'depositAmount' | 'pickupOnCampus' | 'meetsOnCampus' | 'campus' | 'campusSite'
+> & {
   /** The first photo only (or none). */
   images: ListingImageSummary[]
   distanceKm: number | null

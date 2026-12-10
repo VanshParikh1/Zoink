@@ -38,7 +38,7 @@ import Thumb from '../components/mockup/Thumb'
 import HardShadow from '../components/mockup/HardShadow'
 import PriceTable from '../components/mockup/PriceTable'
 import { quoteCharge, renterPriceRows, totalRow } from '../utils/renterPricing'
-import { dailyPriceLabel, DEPOSIT_BACKED, distanceLabel, listingDisplay } from '../components/mockup/listingFormat'
+import { campusPickupLabel, dailyPriceLabel, DEPOSIT_BACKED, distanceLabel, listingDisplay } from '../components/mockup/listingFormat'
 import LocationMapPreview from '../components/LocationMapPreview'
 import { DetailFallbackScreen, DetailLoadingScreen, isWaitingOffline, LISTING_UNAVAILABLE } from '../components/LoadStates'
 import { toast } from '../services/toast'
@@ -170,6 +170,12 @@ export default function ListingDetailScreen() {
   const photos = listing.images
   const heroHeight = listingHeroHeight(windowHeight, insets.top)
   const { depositHeld } = listingDisplay(listing)
+  const campus = campusPickupLabel(listing)
+  const campusNote = listing.pickupOnCampus
+    ? 'Pickup is on campus. Agree on the exact spot in messages.'
+    : listing.meetsOnCampus
+      ? `${listing.owner.firstName} can also bring it to campus for free. Agree on the spot in messages.`
+      : null
   // "$X / day · Category", plus the distance only when the API sent one.
   const distanceKm = (listing as { distanceKm?: number | null }).distanceKm
   const priceWithCategory = [dailyPriceLabel(listing.dailyPrice), listing.category, distanceLabel(distanceKm)]
@@ -288,10 +294,13 @@ export default function ListingDetailScreen() {
       {hero}
 
       <View style={styles.body}>
-        <Badge
-          label={listing.isAvailable ? 'Available' : 'Unavailable'}
-          variant={listing.isAvailable ? 'green' : 'surface'}
-        />
+        <View style={styles.badgeRow}>
+          <Badge
+            label={listing.isAvailable ? 'Available' : 'Unavailable'}
+            variant={listing.isAvailable ? 'green' : 'surface'}
+          />
+          {campus ? <Badge label={campus} variant="surface" icon={<Feather name="map-pin" size={11} color={colors.ink} />} /> : null}
+        </View>
         <Text style={styles.title}>{listing.title}</Text>
         <Text style={styles.priceLine}>
           {priceWithCategory}
@@ -369,6 +378,7 @@ export default function ListingDetailScreen() {
             <Text style={styles.sectionTitle}>General area</Text>
             <LocationMapPreview latitude={listing.latitude} longitude={listing.longitude} height={140} zoom={13} hint={null} />
             <Text style={styles.caption}>{listing.city}</Text>
+            {campusNote ? <Text style={styles.caption}>{campusNote}</Text> : null}
           </View>
         ) : null}
 
@@ -399,6 +409,7 @@ export default function ListingDetailScreen() {
 }
 
 const styles = StyleSheet.create({
+  badgeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   screenContent: { paddingHorizontal: 0 },
   hero: {
     width: '100%',

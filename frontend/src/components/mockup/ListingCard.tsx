@@ -1,4 +1,5 @@
 import React from 'react'
+import Feather from '@expo/vector-icons/Feather'
 import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native'
 import { colors } from '../../theme/colors'
 import { border, radius, space } from '../../theme/tokens'
@@ -28,7 +29,7 @@ type Props = {
 
 /** One listing row: photo, title, price (and distance when the data has it), deposit badge. */
 export default function ListingCard({ listing, subtitle, badge, caption, children, onPress, style }: Props) {
-  const { priceLine, deposit, imageUrl, accessibilityLabel } = listingDisplay(listing)
+  const { priceLine, deposit, campus, imageUrl, accessibilityLabel } = listingDisplay(listing)
 
   return (
     <HardShadow
@@ -60,6 +61,14 @@ export default function ListingCard({ listing, subtitle, badge, caption, childre
             <Text style={type.price} numberOfLines={1}>
               {subtitle ?? priceLine}
             </Text>
+            {campus && !subtitle ? (
+              <View style={styles.campusRow}>
+                <Feather name="map-pin" size={11} color={colors.greenText} />
+                <Text style={styles.campus} numberOfLines={1}>
+                  {campus}
+                </Text>
+              </View>
+            ) : null}
           </View>
           {badge ? <Badge label={badge.label} variant={badge.variant} /> : deposit ? <Badge label={deposit} variant="lime" /> : null}
         </View>
@@ -107,6 +116,17 @@ const styles = StyleSheet.create({
   caption: {
     ...type.caption,
     color: colors.mutedAlt,
+  },
+  campusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  campus: {
+    ...type.caption,
+    fontFamily: fonts.bold,
+    color: colors.greenText,
+    flexShrink: 1,
   },
   title: {
     ...type.body,

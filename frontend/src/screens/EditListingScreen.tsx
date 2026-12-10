@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Alert, StyleSheet, Text, View } from 'react-native'
 import * as ImagePicker from 'expo-image-picker'
+import * as Location from 'expo-location'
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { NativeStackNavigationProp } from '@react-navigation/native-stack'
-import { LISTING_PHOTOS_MAX } from '@zoink/shared'
+import { LISTING_PHOTOS_MAX, universityForEmail } from '@zoink/shared'
 import { RootStackParamList } from '../navigation'
 import { getListing, updateListing, uploadListingImage, deleteListingImage } from '../services/listingsApi'
 import { Listing } from '../types'
@@ -22,6 +23,9 @@ import { DetailFallbackScreen, DetailLoadingScreen, isWaitingOffline, LISTING_UN
 import { useSubmit } from '../hooks/useSubmit'
 import { hasErrors, validateListing } from '../utils/formValidation'
 import { useGoBack } from '../navigation/useGoBack'
+import PickupLocationField, { Coords } from '../components/PickupLocationField'
+import { useAuth } from '../context/AuthContext'
+import { getLastCampus, setLastCampus } from '../services/lastCampus'
 
 type Nav = NativeStackNavigationProp<RootStackParamList>
 type Route = RouteProp<RootStackParamList, 'EditListing'>
@@ -47,7 +51,15 @@ export default function EditListingScreen() {
   const [itemValue, setItemValue] = useState('')
   const [deposit, setDeposit] = useState('')
   const [city, setCity] = useState('')
+  const [onCampus, setOnCampus] = useState(false)
+  const [meetsOnCampus, setMeetsOnCampus] = useState(false)
+  const [campusSite, setCampusSite] = useState<string | null>(null)
+  const [areaCoords, setAreaCoords] = useState<Coords | null>(null)
   const [errors, setErrors] = useState<ListingFormErrors>({})
+  const { user } = useAuth()
+  // The lender's school, from their student email. A listing already set to
+  // a campus keeps showing it even if the email doesn't say.
+  const campus = universityForEmail(user?.email) ?? listing?.campus ?? null
 
   // The form starts from the listing as loaded; later refetches (a new
   // photo) don't overwrite what's being typed.
@@ -62,7 +74,25 @@ export default function EditListingScreen() {
     setItemValue(Number(listing.itemValue) ? String(Number(listing.itemValue)) : '')
     setDeposit(Number(listing.depositAmount) ? String(Number(listing.depositAmount)) : '')
     setCity(listing.city)
-  }, [listing])
+    setOnCampus(listing.pickupOnCampus === true)
+    setMeetsOnCampus(listing.meetsOnCampus === true)
+    if (listing.campusSite) setCampusSite(listing.campusSite)
+    else getLastCampus(user?.id).then((last) => last && setCampusSite((current) => current ?? last))
+  }, [listing, user?.id])
+
+  const wasOnCampus = listing?.pickupOnCampus === true
+  const movingOffCampus = wasOnCampus && !onCampus
+
+  /** Where an own-area pickup goes when the listing moves off campus. */
+  async function offCampusCoords(): Promise<Coords | null> {
+    if (areaCoords) return areaCoords
+    try {
+      const [result] = await Location.geocodeAsync(city.trim())
+      return result ? { latitude: result.latitude, longitude: result.longitude } : null
+    } catch {
+      return null
+    }
+  }
 
   // Anything showing this listing (lists, its page) picks the change up.
   function listingChanged() {
@@ -72,13 +102,28 @@ export default function EditListingScreen() {
   // Guarded: a second tap while it saves is dropped.
   const [handleSave, saving] = useSubmit(async () => {
     // One message per field, under that field (utils/formValidation.ts).
-    const next = validateListing({ title, category, description, dailyPrice, deposit, itemValue, city })
+    const next = validateListing({ title, category, description, dailyPrice, deposit, itemValue, city: onCampus ? listing?.city || 'Toronto' : city })
     setErrors(next)
     if (hasErrors(next)) return
 
     const price = parseFloat(dailyPrice)
     const parsedDeposit = deposit.trim() ? parseFloat(deposit) : 0
     const parsedItemValue = itemValue.trim() ? parseFloat(itemValue) : 0
+
+    // Campus fields go only when they change; moving off campus needs a spot.
+    const campusOn = onCampus || meetsOnCampus
+    const campusChanged =
+      onCampus !== wasOnCampus ||
+      meetsOnCampus !== (listing?.meetsOnCampus === true) ||
+      (campusOn && campusSite !== null && campusSite !== (listing?.campusSite ?? null))
+    let offCampus: Coords | null = null
+    if (movingOffCampus) {
+      offCampus = await offCampusCoords()
+      if (!offCampus) {
+        toast.error('Set your pickup area on the map, or check the city, to move this listing off campus.')
+        return
+      }
+    }
 
     try {
       const updated = await updateListing(listingId, {
@@ -88,9 +133,18 @@ export default function EditListingScreen() {
         dailyPrice: price,
         itemValue: itemValue.trim() ? parsedItemValue : undefined,
         depositAmount: deposit.trim() ? parsedDeposit : 0,
-        city: city.trim(),
+        ...(onCampus ? {} : { city: city.trim() }),
+        ...(campusChanged
+          ? {
+              pickupOnCampus: onCampus,
+              meetsOnCampus: onCampus ? false : meetsOnCampus,
+              ...(campusOn && campusSite ? { campusSite } : {}),
+            }
+          : {}),
+        ...(offCampus ? { latitude: offCampus.latitude, longitude: offCampus.longitude } : {}),
       })
       queryClient.setQueryData(queryKeys.listing(listingId), updated)
+      if (updated.campusSite) setLastCampus(user?.id, updated.campusSite)
       listingChanged()
 
       toast.success('Listing updated.')
@@ -201,16 +255,34 @@ export default function EditListingScreen() {
         onItemValue={edit('itemValue', setItemValue)}
         errors={errors}
       >
-        <TextField
-          label="City"
-          placeholder="e.g. Toronto"
-          kind="city"
-          value={city}
-          onChangeText={edit('city', setCity)}
-          maxLength={60}
-          error={errors.city}
-          validated
+        <PickupLocationField
+          campus={campus}
+          onCampus={onCampus}
+          onChangeOnCampus={(value) => {
+            setOnCampus(value)
+            if (value) setMeetsOnCampus(false)
+          }}
+          meetsOnCampus={meetsOnCampus}
+          onChangeMeetsOnCampus={setMeetsOnCampus}
+          campusSite={campusSite}
+          onChangeCampusSite={setCampusSite}
+          // The spot can't be edited here, except to set one when leaving campus.
+          showArea={movingOffCampus}
+          onCoords={setAreaCoords}
+          onCity={setCity}
         />
+        {!onCampus ? (
+          <TextField
+            label="City"
+            placeholder="e.g. Toronto"
+            kind="city"
+            value={city}
+            onChangeText={edit('city', setCity)}
+            maxLength={60}
+            error={errors.city}
+            validated
+          />
+        ) : null}
       </ListingForm>
     </Screen>
   )

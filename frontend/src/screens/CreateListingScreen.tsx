@@ -1,20 +1,20 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native'
-import Feather from '@expo/vector-icons/Feather'
+import { Alert, StyleSheet, Switch, Text, View } from 'react-native'
 import * as ImagePicker from 'expo-image-picker'
 import * as Location from 'expo-location'
 import { haptics } from '../utils/haptics'
 import { useNavigation } from '@react-navigation/native'
 import { NativeStackNavigationProp } from '@react-navigation/native-stack'
-import { LISTING_PHOTOS_MAX } from '@zoink/shared'
+import { LISTING_PHOTOS_MAX, universityForEmail } from '@zoink/shared'
 import { RootStackParamList } from '../navigation'
 import { createListing, setAvailability, uploadListingImage } from '../services/listingsApi'
 import { queryClient } from '../services/queryClient'
 import { colors } from '../theme/colors'
 import { border, radius, space } from '../theme/tokens'
 import { fonts, type } from '../theme/typography'
-import LocationMapPreview from '../components/LocationMapPreview'
-import LocationMapModal from '../components/LocationMapModal'
+import PickupLocationField, { Coords, DEFAULT_COORDS } from '../components/PickupLocationField'
+import { useAuth } from '../context/AuthContext'
+import { getLastCampus, setLastCampus } from '../services/lastCampus'
 import Screen from '../components/mockup/Screen'
 import Button from '../components/mockup/Button'
 import TextField from '../components/mockup/TextField'
@@ -38,10 +38,7 @@ type FormData = {
 }
 
 const DEFAULT_CITY = 'Toronto'
-const DEFAULT_COORDS = { latitude: 43.6532, longitude: -79.3832 }
 const MIN_PHOTOS = 1
-
-type LocationStatus = 'idle' | 'loading' | 'granted' | 'denied' | 'error'
 
 export default function CreateListingScreen() {
   const nav = useNavigation<Nav>()
@@ -58,94 +55,22 @@ export default function CreateListingScreen() {
     availableNow: true,
     city: DEFAULT_CITY,
   })
-  const [deviceCoords, setDeviceCoords] = useState<{ latitude: number; longitude: number } | null>(null)
-  const [locationStatus, setLocationStatus] = useState<LocationStatus>('idle')
-  const [pinOverride, setPinOverride] = useState<{ latitude: number; longitude: number } | null>(null)
-  const [locationQuery, setLocationQuery] = useState('')
-  const [locationSearching, setLocationSearching] = useState(false)
-  const [locationSearchError, setLocationSearchError] = useState('')
-  const [mapModalVisible, setMapModalVisible] = useState(false)
-
-  const effectiveCoords = pinOverride ?? deviceCoords
+  const { user } = useAuth()
+  // The lender's school, from their student email; null hides the campus options.
+  const campus = universityForEmail(user?.email)
+  const [onCampus, setOnCampus] = useState(false)
+  const [meetsOnCampus, setMeetsOnCampus] = useState(false)
+  // Starts at the campus picked last time, so it stays one tap.
+  const [campusSite, setCampusSite] = useState<string | null>(null)
+  useEffect(() => {
+    getLastCampus(user?.id).then((last) => last && setCampusSite((current) => current ?? last))
+  }, [user?.id])
+  const [effectiveCoords, setEffectiveCoords] = useState<Coords | null>(null)
 
   useEffect(() => {
     nav.setOptions({ gestureEnabled: false })
     return () => nav.setOptions({ gestureEnabled: true })
   }, [nav])
-
-  const refreshLocation = async (autofill: boolean) => {
-    setLocationStatus('loading')
-
-    try {
-      const permission = await Location.requestForegroundPermissionsAsync()
-      if (permission.status !== 'granted') {
-        setLocationStatus('denied')
-        return
-      }
-
-      const position = await Location.getCurrentPositionAsync({
-        accuracy: Location.Accuracy.Balanced,
-      })
-      const nextCoords = {
-        latitude: position.coords.latitude,
-        longitude: position.coords.longitude,
-      }
-      setDeviceCoords(nextCoords)
-      setLocationStatus('granted')
-
-      if (autofill) {
-        try {
-          const [place] = await Location.reverseGeocodeAsync(nextCoords)
-          if (place) {
-            const city = place.city || place.subregion || place.region || ''
-            if (city) updateForm('city', city)
-          }
-        } catch {
-          // Reverse geocoding is a nice-to-have; keep the raw coords either way.
-        }
-      }
-    } catch {
-      setLocationStatus('error')
-    }
-  }
-
-  // The wizard asked for location when its location step opened. With one
-  // page, only use it automatically when permission is already granted, so
-  // opening the form never pops a permission prompt; otherwise the user taps
-  // "Use my current location".
-  useEffect(() => {
-    Location.getForegroundPermissionsAsync()
-      .then((permission) => {
-        if (permission.status === 'granted') refreshLocation(true)
-      })
-      .catch(() => {})
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  function useCurrentLocation() {
-    setPinOverride(null)
-    refreshLocation(false)
-  }
-
-  async function searchLocation() {
-    const query = locationQuery.trim()
-    if (!query) return
-
-    setLocationSearching(true)
-    setLocationSearchError('')
-    try {
-      const [result] = await Location.geocodeAsync(query)
-      if (!result) {
-        setLocationSearchError('Could not find that place. Try a different search.')
-        return
-      }
-      setPinOverride({ latitude: result.latitude, longitude: result.longitude })
-    } catch {
-      setLocationSearchError('Could not find that place. Try a different search.')
-    } finally {
-      setLocationSearching(false)
-    }
-  }
 
   const parsedDailyPrice = useMemo(() => Number.parseFloat(formData.dailyPrice || '0') || 0, [formData.dailyPrice])
   const parsedItemValue = useMemo(() => Number.parseFloat(formData.itemValue || '0') || 0, [formData.itemValue])
@@ -189,7 +114,8 @@ export default function CreateListingScreen() {
 
   // One message per field, shown under that field (utils/formValidation.ts).
   function validate(): ListingFormErrors {
-    return validateListing(formData, { photoCount: photos.length, minPhotos: MIN_PHOTOS })
+    // An "On campus" listing takes its campus's city, so City isn't asked.
+    return validateListing(onCampus ? { ...formData, city: DEFAULT_CITY } : formData, { photoCount: photos.length, minPhotos: MIN_PHOTOS })
   }
 
   async function geocodeTypedCity() {
@@ -215,19 +141,30 @@ export default function CreateListingScreen() {
     }
 
     try {
-      const coords = effectiveCoords ?? (await geocodeTypedCity()) ?? DEFAULT_COORDS
-
-      const listing = await createListing({
+      const details = {
         title: formData.title.trim(),
         description: formData.description.trim(),
         category: formData.category,
         dailyPrice: parsedDailyPrice,
         itemValue: formData.itemValue.trim() ? parsedItemValue : undefined,
         depositAmount: formData.deposit.trim() ? parsedDeposit : undefined,
-        city: formData.city.trim(),
-        latitude: coords.latitude,
-        longitude: coords.longitude,
-      })
+      }
+      // "On campus" sends no location: the server uses the lender's campus.
+      const coords = onCampus ? null : effectiveCoords ?? (await geocodeTypedCity()) ?? DEFAULT_COORDS
+      const listing = await createListing(
+        onCampus || !coords
+          ? { ...details, pickupOnCampus: true, ...(campusSite ? { campusSite } : {}) }
+          : {
+              ...details,
+              city: formData.city.trim(),
+              latitude: coords.latitude,
+              longitude: coords.longitude,
+              // Sent only when on, so a server from before campus pickup takes it too.
+              ...(campus && meetsOnCampus ? { meetsOnCampus: true, ...(campusSite ? { campusSite } : {}) } : {}),
+            }
+      )
+
+      if (listing.campusSite) setLastCampus(user?.id, listing.campusSite)
 
       if (!formData.availableNow) {
         await setAvailability(listing.id, false)
@@ -258,7 +195,6 @@ export default function CreateListingScreen() {
   })
 
   const hasErrors = Object.values(errors).some(Boolean)
-  const mapCoords = effectiveCoords ?? DEFAULT_COORDS
 
   return (
     <Screen
@@ -313,56 +249,37 @@ export default function CreateListingScreen() {
           </View>
         </View>
 
-        <View style={styles.field}>
-          <Text style={styles.label}>Pickup area</Text>
-          <Text style={styles.caption}>Help renters find your item. Only the city is shown publicly.</Text>
-          <TextField
-            placeholder="Search a place, e.g. University of Toronto"
-            value={locationQuery}
-            onChangeText={setLocationQuery}
-            onSubmitEditing={searchLocation}
-            returnKeyType="search"
-            leftIcon={<Feather name="search" size={18} color={colors.mutedAlt} />}
-            rightAccessory={
-              <Pressable onPress={searchLocation} disabled={locationSearching} hitSlop={14} accessibilityRole="button" accessibilityLabel="Search">
-                <Text style={styles.go}>{locationSearching ? '…' : 'Go'}</Text>
-              </Pressable>
-            }
-            error={locationSearchError || undefined}
-          />
-          <LocationMapPreview latitude={mapCoords.latitude} longitude={mapCoords.longitude} onPress={() => setMapModalVisible(true)} />
-          <Text style={styles.caption}>
-            {locationStatus === 'loading' && !effectiveCoords
-              ? 'Finding your location… tap the map or search to set it manually.'
-              : locationStatus === 'denied' && !effectiveCoords
-                ? 'Location permission denied — tap the map or search to set your spot.'
-                : 'Tap the map to fine-tune the exact spot renters will see.'}
-          </Text>
-          {pinOverride || !deviceCoords ? (
-            <Button label="Use my current location" variant="link" onPress={useCurrentLocation} />
-          ) : null}
-        </View>
-
-        <TextField
-          label="City"
-          placeholder="e.g. Toronto"
-          value={formData.city}
-          onChangeText={(value) => updateForm('city', value)}
-          kind="city"
-          maxLength={60}
-          returnKeyType="done"
-          error={errors.city}
-          validated
+        <PickupLocationField
+          campus={campus}
+          onCampus={onCampus}
+          onChangeOnCampus={(value) => {
+            setOnCampus(value)
+            if (value) setMeetsOnCampus(false)
+            setErrors((current) => (current.city ? { ...current, city: undefined } : current))
+          }}
+          meetsOnCampus={meetsOnCampus}
+          onChangeMeetsOnCampus={setMeetsOnCampus}
+          campusSite={campusSite}
+          onChangeCampusSite={setCampusSite}
+          onCoords={setEffectiveCoords}
+          onCity={(city) => updateForm('city', city)}
         />
+
+        {!onCampus ? (
+          <TextField
+            label="City"
+            placeholder="e.g. Toronto"
+            value={formData.city}
+            onChangeText={(value) => updateForm('city', value)}
+            kind="city"
+            maxLength={60}
+            returnKeyType="done"
+            error={errors.city}
+            validated
+          />
+        ) : null}
       </ListingForm>
 
-      <LocationMapModal
-        visible={mapModalVisible}
-        latitude={mapCoords.latitude}
-        longitude={mapCoords.longitude}
-        onClose={() => setMapModalVisible(false)}
-        onConfirm={setPinOverride}
-      />
     </Screen>
   )
 }
@@ -386,5 +303,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   toggleText: { ...type.bodySm, fontFamily: fonts.bold, color: colors.ink, flex: 1 },
-  go: { ...type.label, fontFamily: fonts.black, color: colors.greenText },
 })

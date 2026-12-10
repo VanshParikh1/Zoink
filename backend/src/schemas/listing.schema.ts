@@ -17,6 +17,8 @@ import { pageQuery } from '../utils/pagination'
  *   - longitude   Float
  *   - city        String
  *   - address     String?
+ *   - pickupOnCampus Boolean  @default(false)
+ *   - meetsOnCampus  Boolean  @default(false)
  */
 
 // ── Shared field definitions ──────────────────────────────────────────────────
@@ -44,6 +46,11 @@ const itemValueRequiredForDeposit = {
   path: ['itemValue'] as PropertyKey[],
 }
 
+const campusOptionsExclusive = {
+  message: 'meetsOnCampus only applies when pickup is not already on campus.',
+  path: ['meetsOnCampus'] as PropertyKey[],
+}
+
 export const CreateListingSchema = z.object({
   body: z
     .object({
@@ -67,17 +74,34 @@ export const CreateListingSchema = z.object({
         .nonnegative('depositAmount cannot be negative.')
         .max(ITEM_VALUE_MAX, 'depositAmount cannot exceed itemValue.')
         .optional(),
+      // Optional only for an "On campus" listing, which takes its campus's
+      // location (listingService.createListing); required otherwise.
       latitude: z.coerce
         .number({ error: 'latitude must be a number.' })
         .min(-90, 'latitude must be >= -90.')
-        .max(90, 'latitude must be <= 90.'),
+        .max(90, 'latitude must be <= 90.')
+        .optional(),
       longitude: z.coerce
         .number({ error: 'longitude must be a number.' })
         .min(-180, 'longitude must be >= -180.')
-        .max(180, 'longitude must be <= 180.'),
-      city: z.string().min(1, 'city is required.').max(60, 'city cannot exceed 60 characters.'),
+        .max(180, 'longitude must be <= 180.')
+        .optional(),
+      city: z.string().min(1, 'city is required.').max(60, 'city cannot exceed 60 characters.').optional(),
       address: z.string().max(200, 'address cannot exceed 200 characters.').optional(),
+      pickupOnCampus: z.boolean({ error: 'pickupOnCampus must be a boolean.' }).optional(),
+      meetsOnCampus: z.boolean({ error: 'meetsOnCampus must be a boolean.' }).optional(),
+      // Which of the lender's school's campuses (checked in listingService).
+      campusSite: z.string().min(1).max(20, 'campusSite cannot exceed 20 characters.').optional(),
     })
+    .superRefine((data, ctx) => {
+      if (data.pickupOnCampus) return
+      for (const field of ['latitude', 'longitude', 'city'] as const) {
+        if (data[field] === undefined) {
+          ctx.addIssue({ code: 'custom', path: [field], message: `${field} is required.` })
+        }
+      }
+    })
+    .refine((data) => !(data.pickupOnCampus && data.meetsOnCampus), campusOptionsExclusive)
     .refine(
       (data) => data.depositAmount === undefined || data.itemValue === undefined || data.depositAmount <= data.itemValue,
       depositNotOverItemValue
@@ -106,7 +130,12 @@ export const UpdateListingSchema = z.object({
       longitude: z.coerce.number().min(-180).max(180).optional(),
       city: z.string().min(1).max(60).optional(),
       address: z.string().max(200).optional(),
+      pickupOnCampus: z.boolean({ error: 'pickupOnCampus must be a boolean.' }).optional(),
+      meetsOnCampus: z.boolean({ error: 'meetsOnCampus must be a boolean.' }).optional(),
+      // Which of the lender's school's campuses (checked in listingService).
+      campusSite: z.string().min(1).max(20, 'campusSite cannot exceed 20 characters.').optional(),
     })
+    .refine((data) => !(data.pickupOnCampus && data.meetsOnCampus), campusOptionsExclusive)
     .refine(
       (data) => data.depositAmount === undefined || data.itemValue === undefined || data.depositAmount <= data.itemValue,
       depositNotOverItemValue
@@ -153,6 +182,11 @@ export const BrowseListingsQuerySchema = z
       // From the previous page's nextCursor (cursor pages; see browseListingsPage).
       cursor: pageQuery.cursor,
       includeUnavailable: optionalCoercedBoolean,
+      // Only listings picked up on, or brought to, a campus: the viewer's own
+      // school's when they have one (listingController.browseListings).
+      campusPickup: optionalCoercedBoolean,
+      // With campusPickup: only this one of the viewer's school's campuses.
+      campusSite: z.string().max(20).optional(),
     }),
   })
   .superRefine((data, ctx) => {
