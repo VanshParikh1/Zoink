@@ -341,6 +341,9 @@ export type ListingCardItem = Pick<
   /** The first photo only (or none). */
   images: ListingImageSummary[]
   distanceKm: number | null
+  /** The owner's school, for the card's school tag. Missing from servers
+   *  before 2026-12-10; null if the owner's school isn't known. */
+  ownerUniversity?: University | null
 }
 
 /** GET /listings/me?limit=…, most recent booking activity first. */

@@ -27,7 +27,7 @@ type Props = {
 
 /** Vertical listing card for grids and carousels: square photo, two-line title, price. */
 function ListingGridCard({ listing, width, badge, onPress, style }: Props) {
-  const { priceLine, deposit, campus, imageUrl, accessibilityLabel } = listingDisplay(listing)
+  const { priceLine, deposit, campus, school, imageUrl, accessibilityLabel } = listingDisplay(listing)
   // The shadow sits in HardShadow's right/bottom padding, so the card itself
   // is the cell width minus the offset.
   const cardWidth = width - SHADOW
@@ -64,6 +64,9 @@ function ListingGridCard({ listing, width, badge, onPress, style }: Props) {
             <Badge label={badge.label} variant={badge.variant} style={styles.depositBadge} />
           ) : deposit ? (
             <Badge label={deposit} variant="lime" style={styles.depositBadge} />
+          ) : null}
+          {school ? (
+            <Badge label={school} variant="inkGreen" style={[styles.schoolBadge, { maxWidth: imageSide / 2 }]} />
           ) : null}
           {/* On the photo, not under the price, so every card in a row stays the same height. */}
           {campus ? (
@@ -142,6 +145,11 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: space.sm,
     left: space.sm,
+  },
+  schoolBadge: {
+    position: 'absolute',
+    top: space.sm,
+    right: space.sm,
   },
   body: {
     padding: space.md,
