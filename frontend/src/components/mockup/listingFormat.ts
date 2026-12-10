@@ -70,6 +70,8 @@ export function listingDisplay(listing: ListingCardData) {
 
   return {
     priceLine: distance ? `${price} · ${distance}` : price,
+    price,
+    distance,
     deposit,
     depositHeld,
     campus,
