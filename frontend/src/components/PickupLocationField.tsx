@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native'
 import Feather from '@expo/vector-icons/Feather'
 import * as Location from 'expo-location'
-import { UNIVERSITY_SHORT_LABELS, type University } from '@zoink/shared'
+import { UNIVERSITY_CAMPUSES, UNIVERSITY_SHORT_LABELS, campusOf, type University } from '@zoink/shared'
 import { haptics } from '../utils/haptics'
 import { colors } from '../theme/colors'
 import { border, radius, space } from '../theme/tokens'
@@ -27,6 +27,9 @@ type Props = {
   onChangeOnCampus: (value: boolean) => void
   meetsOnCampus: boolean
   onChangeMeetsOnCampus: (value: boolean) => void
+  /** Which of the school's campuses (UNIVERSITY_CAMPUSES id); null = its main one. */
+  campusSite: string | null
+  onChangeCampusSite: (campusId: string) => void
   /** Show the area search and map when "My area" is picked. Edit hides them
    *  unless the listing is moving off campus (it has no location editor). */
   showArea?: boolean
@@ -48,11 +51,34 @@ export default function PickupLocationField({
   onChangeOnCampus,
   meetsOnCampus,
   onChangeMeetsOnCampus,
+  campusSite,
+  onChangeCampusSite,
   showArea = true,
   onCoords,
   onCity,
 }: Props) {
   const school = campus ? UNIVERSITY_SHORT_LABELS[campus] : null
+  // Schools with several campuses (UofT: UTSG, UTM, UTSC) pick one.
+  const campuses = campus ? UNIVERSITY_CAMPUSES[campus] : []
+  const selected = campus ? campusOf(campus, campusSite) : null
+  const place = selected && campuses.length > 1 ? `${selected.short} (${selected.name})` : school
+
+  const campusChoices =
+    campuses.length > 1 ? (
+      <View style={styles.choices} accessibilityRole="radiogroup" accessibilityLabel="Which campus">
+        {campuses.map((option) => (
+          <Chip
+            key={option.id}
+            label={option.short === option.name ? option.name : `${option.short} · ${option.name}`}
+            active={selected?.id === option.id}
+            onPress={() => {
+              haptics.tap()
+              onChangeCampusSite(option.id)
+            }}
+          />
+        ))}
+      </View>
+    ) : null
 
   return (
     <View style={styles.field}>
@@ -60,7 +86,7 @@ export default function PickupLocationField({
       {school ? (
         <View style={styles.choices}>
           <Chip
-            label={`On campus (${school})`}
+            label={campuses.length > 1 ? 'On campus' : `On campus (${school})`}
             active={onCampus}
             onPress={() => {
               haptics.tap()
@@ -79,9 +105,12 @@ export default function PickupLocationField({
       ) : null}
 
       {onCampus && school ? (
-        <Text style={styles.caption}>
-          Renters pick it up at {school}. You'll agree on the exact spot in messages.
-        </Text>
+        <>
+          {campusChoices}
+          <Text style={styles.caption}>
+            Renters pick it up at {place}. You'll agree on the exact spot in messages.
+          </Text>
+        </>
       ) : (
         <>
           {showArea ? <PickupAreaPicker onCoords={onCoords} onCity={onCity} /> : null}
@@ -89,7 +118,7 @@ export default function PickupLocationField({
             <View style={styles.toggleRow}>
               <View style={styles.toggleTextBlock}>
                 <Text style={styles.toggleText}>Can also meet on campus</Text>
-                <Text style={styles.caption}>You'll bring it to {school} for free.</Text>
+                <Text style={styles.caption}>You'll bring it to {place} for free.</Text>
               </View>
               <Switch
                 value={meetsOnCampus}
@@ -103,6 +132,7 @@ export default function PickupLocationField({
               />
             </View>
           ) : null}
+          {school && meetsOnCampus ? campusChoices : null}
         </>
       )}
     </View>

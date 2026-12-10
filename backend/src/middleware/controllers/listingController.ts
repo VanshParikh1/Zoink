@@ -9,7 +9,7 @@ import { isPaged, type PageParams } from '../../utils/pagination'
 
 export const createListing = asyncHandler(async (req: Request, res: Response) => {
   const ownerId = (req as any).userId
-  const { title, description, category, dailyPrice, itemValue, depositAmount, latitude, longitude, city, address, pickupOnCampus, meetsOnCampus } = req.body
+  const { title, description, category, dailyPrice, itemValue, depositAmount, latitude, longitude, city, address, pickupOnCampus, meetsOnCampus, campusSite } = req.body
 
   const listing = await listingService.createListing(ownerId, {
     title,
@@ -24,6 +24,7 @@ export const createListing = asyncHandler(async (req: Request, res: Response) =>
     address,
     pickupOnCampus,
     meetsOnCampus,
+    campusSite,
   })
   return res.status(201).json(listing)
 })
@@ -47,6 +48,7 @@ export const browseListings = asyncHandler(async (req: Request, res: Response) =
     cursor,
     includeUnavailable,
     campusPickup,
+    campusSite,
   } = req.query as any
   // "Campus pickup" means the viewer's own campus when they have one.
   const campus = campusPickup ? await listingService.viewerCampus((req as any).userId) : null
@@ -55,7 +57,7 @@ export const browseListings = asyncHandler(async (req: Request, res: Response) =
   // offset pages with a total for builds from before them.
   if (cursor !== undefined || (limit !== undefined && offset === undefined)) {
     const page = await listingService.browseListingsPage(
-      { query, category, city, minPrice, maxPrice, latitude, longitude, radiusKm, includeUnavailable, campusPickup, campus, viewerId: (req as any).userId },
+      { query, category, city, minPrice, maxPrice, latitude, longitude, radiusKm, includeUnavailable, campusPickup, campus, campusSite, viewerId: (req as any).userId },
       { limit, cursor }
     )
     return res.json(page)
@@ -75,6 +77,7 @@ export const browseListings = asyncHandler(async (req: Request, res: Response) =
     includeUnavailable,
     campusPickup,
     campus,
+    campusSite,
     viewerId: (req as any).userId,
   })
   return res.json(result)
@@ -111,7 +114,7 @@ export const getMyListings = asyncHandler(async (req: Request, res: Response) =>
 export const updateListing = asyncHandler(async (req: Request, res: Response) => {
   const ownerId = (req as any).userId as string
   const id = req.params.id as string
-  const { title, description, category, dailyPrice, itemValue, depositAmount, latitude, longitude, city, address, pickupOnCampus, meetsOnCampus } = req.body
+  const { title, description, category, dailyPrice, itemValue, depositAmount, latitude, longitude, city, address, pickupOnCampus, meetsOnCampus, campusSite } = req.body
 
   const listing = await listingService.updateListing(id, ownerId, {
     title,
@@ -126,6 +129,7 @@ export const updateListing = asyncHandler(async (req: Request, res: Response) =>
     address,
     pickupOnCampus,
     meetsOnCampus,
+    campusSite,
   })
   return res.json(listing)
 })

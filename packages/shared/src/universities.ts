@@ -76,24 +76,64 @@ export const UNIVERSITY_SHORT_LABELS: Record<University, string> = {
   WATERLOO: 'Waterloo',
 }
 
-// Each school's main campus, for listings picked up "On campus". Pickup is
-// school-level only (owner decision 2026-12-10): the exact spot is sorted out
-// in messages, so this point only places the listing for distance sorting and
-// the map, and the listings_public_location trigger still moves it 200-500 m.
+// Each school's campuses, for listings picked up "On campus" or brought to
+// campus. Pickup is campus-level only (owner decisions 2026-12-10): the exact
+// spot is sorted out in messages, so a campus's point only places the listing
+// for distance sorting and the map, and the listings_public_location trigger
+// still moves it 200-500 m. The first campus is the school's main one, used
+// for listings from before campuses were picked. A campus id is stored on the
+// listing (Listing.campusSite), so never rename one; add new ones freely.
 export interface UniversityCampus {
+  /** Stored on listings; unique within its school. */
+  id: string
+  /** Badge text, e.g. "UTM". */
+  short: string
+  /** e.g. "Mississauga" — the picker's caption. */
+  name: string
   latitude: number
   longitude: number
   city: string
-  /** Shown as the listing's pickup address, e.g. "University of Toronto, St. George campus". */
+  /** Shown to the owner as the listing's pickup address. */
   address: string
 }
 
-export const UNIVERSITY_CAMPUSES: Record<University, UniversityCampus> = {
-  UOFT: { latitude: 43.6629, longitude: -79.3957, city: 'Toronto', address: 'University of Toronto, St. George campus' },
-  TMU: { latitude: 43.6577, longitude: -79.3788, city: 'Toronto', address: 'Toronto Metropolitan University' },
-  LAURIER: { latitude: 43.4738, longitude: -80.5275, city: 'Waterloo', address: 'Wilfrid Laurier University, Waterloo campus' },
-  YORK: { latitude: 43.7735, longitude: -79.5019, city: 'Toronto', address: 'York University, Keele campus' },
-  ONTARIO_TECH: { latitude: 43.9448, longitude: -78.8965, city: 'Oshawa', address: 'Ontario Tech University, North Oshawa campus' },
-  MCMASTER: { latitude: 43.2609, longitude: -79.9192, city: 'Hamilton', address: 'McMaster University' },
-  WATERLOO: { latitude: 43.4723, longitude: -80.5449, city: 'Waterloo', address: 'University of Waterloo' },
+export const UNIVERSITY_CAMPUSES: Record<University, readonly UniversityCampus[]> = {
+  UOFT: [
+    { id: 'UTSG', short: 'UTSG', name: 'St. George', latitude: 43.6629, longitude: -79.3957, city: 'Toronto', address: 'University of Toronto, St. George campus' },
+    { id: 'UTM', short: 'UTM', name: 'Mississauga', latitude: 43.5483, longitude: -79.6627, city: 'Mississauga', address: 'University of Toronto Mississauga' },
+    { id: 'UTSC', short: 'UTSC', name: 'Scarborough', latitude: 43.7845, longitude: -79.1871, city: 'Toronto', address: 'University of Toronto Scarborough' },
+  ],
+  TMU: [{ id: 'MAIN', short: 'TMU', name: 'Downtown', latitude: 43.6577, longitude: -79.3788, city: 'Toronto', address: 'Toronto Metropolitan University' }],
+  LAURIER: [
+    { id: 'WATERLOO', short: 'Laurier Waterloo', name: 'Waterloo', latitude: 43.4738, longitude: -80.5275, city: 'Waterloo', address: 'Wilfrid Laurier University, Waterloo campus' },
+    { id: 'BRANTFORD', short: 'Laurier Brantford', name: 'Brantford', latitude: 43.1395, longitude: -80.2645, city: 'Brantford', address: 'Wilfrid Laurier University, Brantford campus' },
+  ],
+  YORK: [
+    { id: 'KEELE', short: 'York Keele', name: 'Keele', latitude: 43.7735, longitude: -79.5019, city: 'Toronto', address: 'York University, Keele campus' },
+    { id: 'GLENDON', short: 'Glendon', name: 'Glendon', latitude: 43.7276, longitude: -79.3784, city: 'Toronto', address: 'York University, Glendon campus' },
+    { id: 'MARKHAM', short: 'York Markham', name: 'Markham', latitude: 43.8566, longitude: -79.3127, city: 'Markham', address: 'York University, Markham campus' },
+  ],
+  ONTARIO_TECH: [
+    { id: 'NORTH', short: 'Ontario Tech North', name: 'North Oshawa', latitude: 43.9448, longitude: -78.8965, city: 'Oshawa', address: 'Ontario Tech University, North Oshawa campus' },
+    { id: 'DOWNTOWN', short: 'Ontario Tech Downtown', name: 'Downtown Oshawa', latitude: 43.8971, longitude: -78.862, city: 'Oshawa', address: 'Ontario Tech University, Downtown Oshawa campus' },
+  ],
+  MCMASTER: [{ id: 'MAIN', short: 'McMaster', name: 'Main campus', latitude: 43.2609, longitude: -79.9192, city: 'Hamilton', address: 'McMaster University' }],
+  WATERLOO: [{ id: 'MAIN', short: 'Waterloo', name: 'Main campus', latitude: 43.4723, longitude: -80.5449, city: 'Waterloo', address: 'University of Waterloo' }],
+}
+
+/** The school's campus with this id; with no (or an unknown) id, its main campus. */
+export function campusOf(university: University, campusId?: string | null): UniversityCampus {
+  const campuses = UNIVERSITY_CAMPUSES[university]
+  return campuses.find((campus) => campus.id === campusId) ?? campuses[0]
+}
+
+/** True when campusId is one of the school's campuses. */
+export function isCampusOf(university: University, campusId: string): boolean {
+  return UNIVERSITY_CAMPUSES[university].some((campus) => campus.id === campusId)
+}
+
+/** Badge text for a listing's campus: the campus ("UTM") where the school has
+ *  several, else the school ("TMU"). */
+export function campusShortLabel(university: University, campusId?: string | null): string {
+  return UNIVERSITY_CAMPUSES[university].length > 1 ? campusOf(university, campusId).short : UNIVERSITY_SHORT_LABELS[university]
 }

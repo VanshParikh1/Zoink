@@ -22,6 +22,9 @@ import Screen from '../components/mockup/Screen'
 import TextField from '../components/mockup/TextField'
 import CategoryChips from '../components/mockup/CategoryChips'
 import Chip from '../components/mockup/Chip'
+import { UNIVERSITY_CAMPUSES, UNIVERSITY_SHORT_LABELS, universityForEmail } from '@zoink/shared'
+import { useAuth } from '../context/AuthContext'
+import { getLastCampus } from '../services/lastCampus'
 import ListingCard, { ListingCardSkeleton } from '../components/mockup/ListingCard'
 import StatePanel from '../components/mockup/StatePanel'
 import { useScrollPerfProbe, useRenderProbe } from '../utils/perfMarks'
@@ -53,6 +56,17 @@ export default function SearchScreen() {
   const [selectedCategory, setSelectedCategory] = useState('All')
   // "Campus pickup only": listings picked up on, or brought to, your campus.
   const [campusOnly, setCampusOnly] = useState(false)
+  // Which of the viewer's school's campuses, where it has several (UofT):
+  // null = all of them. Starts at the campus they last listed at.
+  const { user } = useAuth()
+  const school = universityForEmail(user?.email)
+  const schoolCampuses = school ? UNIVERSITY_CAMPUSES[school] : []
+  const [campusSite, setCampusSite] = useState<string | null>(null)
+  useEffect(() => {
+    if (schoolCampuses.length > 1) getLastCampus(user?.id).then((last) => last && setCampusSite(last))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, school])
+  const sentCampusSite = campusOnly && schoolCampuses.length > 1 ? campusSite ?? undefined : undefined
   const scrollProbe = useScrollPerfProbe('search-list')
 
   const [recent, setRecent] = useState<ListingCardItem[]>([])
@@ -60,7 +74,7 @@ export default function SearchScreen() {
   // asks, null if no location is available.
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null | undefined>(undefined)
   // The search actually sent, SEARCH_DEBOUNCE_MS after the last keystroke.
-  const [sent, setSent] = useState<{ query?: string; category?: string; campusPickup?: boolean } | null>(null)
+  const [sent, setSent] = useState<{ query?: string; category?: string; campusPickup?: boolean; campusSite?: string } | null>(null)
   const [, setBlockedVersion] = useState(0)
   const fadeAnim = useRef(new Animated.Value(1)).current
   const translateAnim = useRef(new Animated.Value(0)).current
@@ -124,7 +138,8 @@ export default function SearchScreen() {
     hasText &&
     (sent?.query !== (query.trim() || undefined) ||
       sent?.category !== (selectedCategory === 'All' ? undefined : selectedCategory) ||
-      sent?.campusPickup !== (campusOnly || undefined))
+      sent?.campusPickup !== (campusOnly || undefined) ||
+      sent?.campusSite !== sentCampusSite)
   const searching = hasText && (pendingSearch || coords === undefined || results.loading)
 
   useEffect(() => {
@@ -160,10 +175,11 @@ export default function SearchScreen() {
         query: query.trim() || undefined,
         category: selectedCategory === 'All' ? undefined : selectedCategory,
         campusPickup: campusOnly || undefined,
+        campusSite: sentCampusSite,
       })
     }, SEARCH_DEBOUNCE_MS)
     return () => clearTimeout(timer)
-  }, [query, selectedCategory, campusOnly, hasText, isResultsState, fadeAnim, translateAnim])
+  }, [query, selectedCategory, campusOnly, sentCampusSite, hasText, isResultsState, fadeAnim, translateAnim])
 
   const handleListingPress = (item: ListingCardItem) => {
     haptics.tap()
@@ -240,6 +256,29 @@ export default function SearchScreen() {
             setCampusOnly((value) => !value)
           }}
         />
+        {campusOnly && school && schoolCampuses.length > 1 ? (
+          <>
+            <Chip
+              label={`All ${UNIVERSITY_SHORT_LABELS[school]}`}
+              active={campusSite === null}
+              onPress={() => {
+                haptics.tap()
+                setCampusSite(null)
+              }}
+            />
+            {schoolCampuses.map((option) => (
+              <Chip
+                key={option.id}
+                label={option.short}
+                active={campusSite === option.id}
+                onPress={() => {
+                  haptics.tap()
+                  setCampusSite(option.id)
+                }}
+              />
+            ))}
+          </>
+        ) : null}
       </View>
 
       {!isResultsState && (
@@ -355,6 +394,8 @@ const styles = StyleSheet.create({
   },
   filters: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: space.sm,
   },
   title: {
     ...type.h1,

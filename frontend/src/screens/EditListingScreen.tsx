@@ -25,6 +25,7 @@ import { hasErrors, validateListing } from '../utils/formValidation'
 import { useGoBack } from '../navigation/useGoBack'
 import PickupLocationField, { Coords } from '../components/PickupLocationField'
 import { useAuth } from '../context/AuthContext'
+import { getLastCampus, setLastCampus } from '../services/lastCampus'
 
 type Nav = NativeStackNavigationProp<RootStackParamList>
 type Route = RouteProp<RootStackParamList, 'EditListing'>
@@ -52,6 +53,7 @@ export default function EditListingScreen() {
   const [city, setCity] = useState('')
   const [onCampus, setOnCampus] = useState(false)
   const [meetsOnCampus, setMeetsOnCampus] = useState(false)
+  const [campusSite, setCampusSite] = useState<string | null>(null)
   const [areaCoords, setAreaCoords] = useState<Coords | null>(null)
   const [errors, setErrors] = useState<ListingFormErrors>({})
   const { user } = useAuth()
@@ -74,7 +76,9 @@ export default function EditListingScreen() {
     setCity(listing.city)
     setOnCampus(listing.pickupOnCampus === true)
     setMeetsOnCampus(listing.meetsOnCampus === true)
-  }, [listing])
+    if (listing.campusSite) setCampusSite(listing.campusSite)
+    else getLastCampus(user?.id).then((last) => last && setCampusSite((current) => current ?? last))
+  }, [listing, user?.id])
 
   const wasOnCampus = listing?.pickupOnCampus === true
   const movingOffCampus = wasOnCampus && !onCampus
@@ -107,7 +111,11 @@ export default function EditListingScreen() {
     const parsedItemValue = itemValue.trim() ? parseFloat(itemValue) : 0
 
     // Campus fields go only when they change; moving off campus needs a spot.
-    const campusChanged = onCampus !== wasOnCampus || meetsOnCampus !== (listing?.meetsOnCampus === true)
+    const campusOn = onCampus || meetsOnCampus
+    const campusChanged =
+      onCampus !== wasOnCampus ||
+      meetsOnCampus !== (listing?.meetsOnCampus === true) ||
+      (campusOn && campusSite !== null && campusSite !== (listing?.campusSite ?? null))
     let offCampus: Coords | null = null
     if (movingOffCampus) {
       offCampus = await offCampusCoords()
@@ -126,10 +134,17 @@ export default function EditListingScreen() {
         itemValue: itemValue.trim() ? parsedItemValue : undefined,
         depositAmount: deposit.trim() ? parsedDeposit : 0,
         ...(onCampus ? {} : { city: city.trim() }),
-        ...(campusChanged ? { pickupOnCampus: onCampus, meetsOnCampus: onCampus ? false : meetsOnCampus } : {}),
+        ...(campusChanged
+          ? {
+              pickupOnCampus: onCampus,
+              meetsOnCampus: onCampus ? false : meetsOnCampus,
+              ...(campusOn && campusSite ? { campusSite } : {}),
+            }
+          : {}),
         ...(offCampus ? { latitude: offCampus.latitude, longitude: offCampus.longitude } : {}),
       })
       queryClient.setQueryData(queryKeys.listing(listingId), updated)
+      if (updated.campusSite) setLastCampus(user?.id, updated.campusSite)
       listingChanged()
 
       toast.success('Listing updated.')
@@ -249,6 +264,8 @@ export default function EditListingScreen() {
           }}
           meetsOnCampus={meetsOnCampus}
           onChangeMeetsOnCampus={setMeetsOnCampus}
+          campusSite={campusSite}
+          onChangeCampusSite={setCampusSite}
           // The spot can't be edited here, except to set one when leaving campus.
           showArea={movingOffCampus}
           onCoords={setAreaCoords}

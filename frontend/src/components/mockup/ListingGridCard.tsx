@@ -68,7 +68,7 @@ function ListingGridCard({ listing, width, badge, onPress, style }: Props) {
           {/* On the photo, not under the price, so every card in a row stays the same height. */}
           {campus ? (
             <Badge
-              label={listing.pickupOnCampus ? 'On campus' : 'Meets on campus'}
+              label={campus}
               variant="surface"
               icon={<Feather name="map-pin" size={11} color={colors.ink} />}
               style={[styles.campusBadge, { maxWidth: imageSide - space.sm * 2 }]}

@@ -48,6 +48,8 @@ export interface ListingResponse {
   pickupOnCampus?: boolean
   meetsOnCampus?: boolean
   campus?: University | null
+  // Which of the school's campuses, e.g. "UTM" (UNIVERSITY_CAMPUSES ids).
+  campusSite?: string | null
   createdAt: string
   updatedAt: string
   ownerId: string
@@ -334,7 +336,7 @@ export interface Page<T> {
 /** A browse/search result card: GET /listings?limit=… */
 export type ListingCardItem = Pick<
   ListingResponse,
-  'id' | 'ownerId' | 'title' | 'category' | 'dailyPrice' | 'depositAmount' | 'pickupOnCampus' | 'meetsOnCampus' | 'campus'
+  'id' | 'ownerId' | 'title' | 'category' | 'dailyPrice' | 'depositAmount' | 'pickupOnCampus' | 'meetsOnCampus' | 'campus' | 'campusSite'
 > & {
   /** The first photo only (or none). */
   images: ListingImageSummary[]

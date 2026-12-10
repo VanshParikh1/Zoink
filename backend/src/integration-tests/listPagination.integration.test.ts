@@ -272,7 +272,7 @@ describe('browse and search (GET /listings)', () => {
     assert.ok(distances[distances.length - 1] > 300, 'Ottawa is last')
     for (const id of excluded) assert.ok(!items.some((item) => item.id === id))
     assert.deepEqual(Object.keys(items[0]).sort(), [
-      'campus', 'category', 'dailyPrice', 'depositAmount', 'distanceKm', 'id', 'images', 'meetsOnCampus', 'ownerId', 'pickupOnCampus', 'title',
+      'campus', 'campusSite', 'category', 'dailyPrice', 'depositAmount', 'distanceKm', 'id', 'images', 'meetsOnCampus', 'ownerId', 'pickupOnCampus', 'title',
     ])
   })
 

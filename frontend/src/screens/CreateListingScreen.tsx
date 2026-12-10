@@ -14,6 +14,7 @@ import { border, radius, space } from '../theme/tokens'
 import { fonts, type } from '../theme/typography'
 import PickupLocationField, { Coords, DEFAULT_COORDS } from '../components/PickupLocationField'
 import { useAuth } from '../context/AuthContext'
+import { getLastCampus, setLastCampus } from '../services/lastCampus'
 import Screen from '../components/mockup/Screen'
 import Button from '../components/mockup/Button'
 import TextField from '../components/mockup/TextField'
@@ -59,6 +60,11 @@ export default function CreateListingScreen() {
   const campus = universityForEmail(user?.email)
   const [onCampus, setOnCampus] = useState(false)
   const [meetsOnCampus, setMeetsOnCampus] = useState(false)
+  // Starts at the campus picked last time, so it stays one tap.
+  const [campusSite, setCampusSite] = useState<string | null>(null)
+  useEffect(() => {
+    getLastCampus(user?.id).then((last) => last && setCampusSite((current) => current ?? last))
+  }, [user?.id])
   const [effectiveCoords, setEffectiveCoords] = useState<Coords | null>(null)
 
   useEffect(() => {
@@ -147,16 +153,18 @@ export default function CreateListingScreen() {
       const coords = onCampus ? null : effectiveCoords ?? (await geocodeTypedCity()) ?? DEFAULT_COORDS
       const listing = await createListing(
         onCampus || !coords
-          ? { ...details, pickupOnCampus: true }
+          ? { ...details, pickupOnCampus: true, ...(campusSite ? { campusSite } : {}) }
           : {
               ...details,
               city: formData.city.trim(),
               latitude: coords.latitude,
               longitude: coords.longitude,
               // Sent only when on, so a server from before campus pickup takes it too.
-              ...(campus && meetsOnCampus ? { meetsOnCampus: true } : {}),
+              ...(campus && meetsOnCampus ? { meetsOnCampus: true, ...(campusSite ? { campusSite } : {}) } : {}),
             }
       )
+
+      if (listing.campusSite) setLastCampus(user?.id, listing.campusSite)
 
       if (!formData.availableNow) {
         await setAvailability(listing.id, false)
@@ -251,6 +259,8 @@ export default function CreateListingScreen() {
           }}
           meetsOnCampus={meetsOnCampus}
           onChangeMeetsOnCampus={setMeetsOnCampus}
+          campusSite={campusSite}
+          onChangeCampusSite={setCampusSite}
           onCoords={setEffectiveCoords}
           onCity={(city) => updateForm('city', city)}
         />

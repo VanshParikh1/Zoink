@@ -90,6 +90,8 @@ export const CreateListingSchema = z.object({
       address: z.string().max(200, 'address cannot exceed 200 characters.').optional(),
       pickupOnCampus: z.boolean({ error: 'pickupOnCampus must be a boolean.' }).optional(),
       meetsOnCampus: z.boolean({ error: 'meetsOnCampus must be a boolean.' }).optional(),
+      // Which of the lender's school's campuses (checked in listingService).
+      campusSite: z.string().min(1).max(20, 'campusSite cannot exceed 20 characters.').optional(),
     })
     .superRefine((data, ctx) => {
       if (data.pickupOnCampus) return
@@ -130,6 +132,8 @@ export const UpdateListingSchema = z.object({
       address: z.string().max(200).optional(),
       pickupOnCampus: z.boolean({ error: 'pickupOnCampus must be a boolean.' }).optional(),
       meetsOnCampus: z.boolean({ error: 'meetsOnCampus must be a boolean.' }).optional(),
+      // Which of the lender's school's campuses (checked in listingService).
+      campusSite: z.string().min(1).max(20, 'campusSite cannot exceed 20 characters.').optional(),
     })
     .refine((data) => !(data.pickupOnCampus && data.meetsOnCampus), campusOptionsExclusive)
     .refine(
@@ -181,6 +185,8 @@ export const BrowseListingsQuerySchema = z
       // Only listings picked up on, or brought to, a campus: the viewer's own
       // school's when they have one (listingController.browseListings).
       campusPickup: optionalCoercedBoolean,
+      // With campusPickup: only this one of the viewer's school's campuses.
+      campusSite: z.string().max(20).optional(),
     }),
   })
   .superRefine((data, ctx) => {

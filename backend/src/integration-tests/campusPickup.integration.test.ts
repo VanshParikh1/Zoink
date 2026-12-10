@@ -13,6 +13,9 @@ import supertest from 'supertest'
 import { truncateAllTables, createTestUser, createTestListing, getTestPrisma, disconnectTestPrisma, getApp } from './setup'
 import { UNIVERSITY_CAMPUSES } from '@zoink/shared'
 
+const UTSG = UNIVERSITY_CAMPUSES.UOFT[0]
+const UTM = UNIVERSITY_CAMPUSES.UOFT.find((campus) => campus.id === 'UTM')!
+
 let uoftLender: { id: string; token: string }
 let tmuLender: { id: string; token: string }
 let uoftRenter: { id: string; token: string }
@@ -40,7 +43,7 @@ describe('creating a listing', () => {
   test('"On campus" takes the lender\'s campus as its location, with no location sent', async () => {
     const res = await post(uoftLender.token, { ...BASE, pickupOnCampus: true })
     assert.equal(res.status, 201, JSON.stringify(res.body))
-    const campus = UNIVERSITY_CAMPUSES.UOFT
+    const campus = UTSG
     assert.equal(res.body.pickupOnCampus, true)
     assert.equal(res.body.meetsOnCampus, false)
     assert.equal(res.body.campus, 'UOFT')
@@ -48,12 +51,26 @@ describe('creating a listing', () => {
     assert.equal(res.body.longitude, campus.longitude)
     assert.equal(res.body.city, campus.city)
     assert.equal(res.body.address, campus.address)
+    assert.equal(res.body.campusSite, 'UTSG', 'no campus picked = the main one')
+  })
+
+  test('a picked campus (UTM) gives the listing that campus\'s location', async () => {
+    const res = await post(uoftLender.token, { ...BASE, pickupOnCampus: true, campusSite: 'UTM' })
+    assert.equal(res.status, 201, JSON.stringify(res.body))
+    assert.equal(res.body.campusSite, 'UTM')
+    assert.equal(res.body.latitude, UTM.latitude)
+    assert.equal(res.body.city, UTM.city)
+  })
+
+  test('a campus from another school is refused', async () => {
+    const res = await post(uoftLender.token, { ...BASE, pickupOnCampus: true, campusSite: 'GLENDON' })
+    assert.equal(res.status, 400)
   })
 
   test('"On campus" ignores a location sent with it', async () => {
     const res = await post(uoftLender.token, { ...BASE, ...AREA, pickupOnCampus: true })
     assert.equal(res.status, 201)
-    assert.equal(res.body.latitude, UNIVERSITY_CAMPUSES.UOFT.latitude)
+    assert.equal(res.body.latitude, UTSG.latitude)
   })
 
   test('"My area" with "Can also meet on campus" keeps its own location', async () => {
@@ -92,14 +109,14 @@ describe('editing a listing', () => {
 
     const on = await patch(uoftLender.token, id, { pickupOnCampus: true })
     assert.equal(on.status, 200, JSON.stringify(on.body))
-    assert.equal(on.body.latitude, UNIVERSITY_CAMPUSES.UOFT.latitude)
+    assert.equal(on.body.latitude, UTSG.latitude)
     assert.equal(on.body.campus, 'UOFT')
 
     // A plain edit leaves it on campus, whatever location is sent.
     const plain = await patch(uoftLender.token, id, { title: 'Big tripod', latitude: 1, longitude: 1, city: 'Elsewhere' })
     assert.equal(plain.status, 200)
-    assert.equal(plain.body.latitude, UNIVERSITY_CAMPUSES.UOFT.latitude)
-    assert.equal(plain.body.city, UNIVERSITY_CAMPUSES.UOFT.city)
+    assert.equal(plain.body.latitude, UTSG.latitude)
+    assert.equal(plain.body.city, UTSG.city)
 
     const offNoSpot = await patch(uoftLender.token, id, { pickupOnCampus: false })
     assert.equal(offNoSpot.status, 400)
@@ -111,9 +128,14 @@ describe('editing a listing', () => {
     assert.equal(off.body.latitude, AREA.latitude)
     assert.equal(off.body.address, null)
 
+    const moved = await patch(uoftLender.token, id, { campusSite: 'UTM' })
+    assert.equal(moved.body.campusSite, 'UTM')
+    assert.equal(moved.body.latitude, AREA.latitude, 'meeting on campus doesn\'t move the pickup spot')
+
     const none = await patch(uoftLender.token, id, { meetsOnCampus: false })
     assert.equal(none.body.meetsOnCampus, false)
     assert.equal(none.body.campus, null)
+    assert.equal(none.body.campusSite, null)
   })
 })
 
@@ -139,14 +161,22 @@ describe('what renters see', () => {
     assert.deepEqual(filtered.body.items.map((item: { id: string }) => item.id).sort(), [onCampus, meets].sort())
     assert.ok(!filtered.body.items.some((item: { id: string }) => item.id === otherSchool || item.id === ownArea))
 
+    // One campus of the renter's school.
+    const utm = (await post(uoftLender.token, { ...BASE, title: 'UTM tripod', pickupOnCampus: true, campusSite: 'UTM' })).body.id
+    const atUtm = await get(uoftRenter.token, '/listings?limit=20&campusPickup=true&campusSite=UTM')
+    assert.deepEqual(atUtm.body.items.map((item: { id: string }) => item.id), [utm])
+    assert.equal(atUtm.body.items[0].campusSite, 'UTM')
+    const atUtsg = await get(uoftRenter.token, '/listings?limit=20&campusPickup=true&campusSite=UTSG')
+    assert.equal(atUtsg.body.items.length, 2)
+
     // Older builds' offset pages filter the same way.
     const legacy = await get(uoftRenter.token, '/listings?offset=0&campusPickup=true')
-    assert.equal(legacy.body.meta.total, 2)
+    assert.equal(legacy.body.meta.total, 3)
 
     // Someone with no known school sees every campus listing.
     const noSchool = await createTestUser()
     const any = await get(noSchool.token, '/listings?limit=20&campusPickup=true')
-    assert.equal(any.body.items.length, 3)
+    assert.equal(any.body.items.length, 4)
   })
 })
 

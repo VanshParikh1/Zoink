@@ -1,5 +1,5 @@
 import prisma from '../utils/prisma'
-import { LISTING_PHOTOS_MAX, UNIVERSITY_CAMPUSES, universityForEmail } from '@zoink/shared'
+import { LISTING_PHOTOS_MAX, campusOf, isCampusOf, universityForEmail } from '@zoink/shared'
 import { BookingStatus, Prisma, type University } from '@prisma/client'
 import type { BrowseListingsResult, ListingCardItem, ListingResponse, MyListingItem, Page } from '@zoink/shared'
 import { z } from 'zod'
@@ -70,6 +70,7 @@ const listingSelect = {
   pickupOnCampus: true,
   meetsOnCampus: true,
   campus: true,
+  campusSite: true,
   createdAt: true,
   updatedAt: true,
   ownerId: true,
@@ -164,6 +165,9 @@ export type BrowseListingsInput = {
   // Only listings picked up on, or brought to, a campus; with campus, that one.
   campusPickup?: boolean
   campus?: University | null
+  // With campus: only this one of its campuses (the main one also matches
+  // listings that never picked one).
+  campusSite?: string
   limit?: number
   offset?: number
   // When set, listings owned by anyone on the other side of a block with
@@ -198,6 +202,7 @@ export type CreateListingInput = {
   address?: string
   pickupOnCampus?: boolean
   meetsOnCampus?: boolean
+  campusSite?: string
 }
 
 // ── Campus pickup ─────────────────────────────────────────────────────────────
@@ -220,9 +225,19 @@ export async function viewerCampus(viewerId?: string): Promise<University | null
   return viewer?.university ?? (universityForEmail(viewer?.email) as University | null)
 }
 
+/** The campus id a listing stores: the one asked for (it must be one of the
+ *  school's), else the one it already has, else the school's main campus. */
+function pickCampusSite(campus: University, requested?: string, current?: string | null): string {
+  if (requested !== undefined) {
+    if (!isCampusOf(campus, requested)) throw new BadRequestError("That campus isn't one of your school's.")
+    return requested
+  }
+  return campusOf(campus, current).id
+}
+
 /** The listing's location fields for an "On campus" pickup: its campus's. */
-function campusLocation(campus: University) {
-  const { latitude, longitude, city, address } = UNIVERSITY_CAMPUSES[campus]
+function campusLocation(campus: University, site: string) {
+  const { latitude, longitude, city, address } = campusOf(campus, site)
   return { latitude, longitude, city, address }
 }
 
@@ -232,10 +247,11 @@ export async function createListing(ownerId: string, input: CreateListingInput):
   const pickupOnCampus = input.pickupOnCampus === true
   const meetsOnCampus = !pickupOnCampus && input.meetsOnCampus === true
   const campus = pickupOnCampus || meetsOnCampus ? await ownerCampus(ownerId) : null
-  const location = pickupOnCampus && campus
-    ? campusLocation(campus)
+  const campusSite = campus ? pickCampusSite(campus, input.campusSite) : null
+  const location = pickupOnCampus && campus && campusSite
+    ? campusLocation(campus, campusSite)
     : { latitude: input.latitude!, longitude: input.longitude!, city: input.city!, address: input.address }
-  const data = { ...input, ...location, pickupOnCampus, meetsOnCampus, campus }
+  const data = { ...input, ...location, pickupOnCampus, meetsOnCampus, campus, campusSite }
 
   const listing = await prisma.listing.create({
     data: {
@@ -416,6 +432,7 @@ function browseFilters(input: BrowseListingsInput): BrowseFilters {
     includeUnavailable = false,
     campusPickup = false,
     campus,
+    campusSite,
     viewerId,
     showReviewerListings = false,
   } = input
@@ -452,7 +469,12 @@ function browseFilters(input: BrowseListingsInput): BrowseFilters {
 
   if (campusPickup) {
     whereClauses.push(Prisma.sql`(l."pickupOnCampus" = true OR l."meetsOnCampus" = true)`)
-    if (campus) whereClauses.push(Prisma.sql`l."campus" = ${campus}::"University"`)
+    if (campus) {
+      whereClauses.push(Prisma.sql`l."campus" = ${campus}::"University"`)
+      if (campusSite && isCampusOf(campus, campusSite)) {
+        whereClauses.push(Prisma.sql`COALESCE(l."campusSite", ${campusOf(campus).id}) = ${campusSite}`)
+      }
+    }
   }
 
   if (minPrice != null) {
@@ -585,6 +607,7 @@ type BrowsePageRow = {
   pickupOnCampus: boolean
   meetsOnCampus: boolean
   campus: University | null
+  campusSite: string | null
   imageId: string | null
   imageUrl: string | null
   imageOrder: number | null
@@ -603,7 +626,7 @@ export async function browseListingsPage(input: BrowseListingsInput, params: Pag
   const rows = await prisma.$queryRaw<BrowsePageRow[]>`
     SELECT p.id, p."distanceKm", p."distanceKey"::text AS "distanceKey", p."createdMs",
            l."ownerId", l.title, l.category, l."dailyPrice", l."depositAmount",
-           l."pickupOnCampus", l."meetsOnCampus", l.campus,
+           l."pickupOnCampus", l."meetsOnCampus", l.campus, l."campusSite",
            img.id AS "imageId", img.url AS "imageUrl", img."order" AS "imageOrder"
     FROM (
       SELECT * FROM (
@@ -643,6 +666,7 @@ export async function browseListingsPage(input: BrowseListingsInput, params: Pag
       pickupOnCampus: row.pickupOnCampus,
       meetsOnCampus: row.meetsOnCampus,
       campus: row.campus,
+      campusSite: row.campusSite,
       images: row.imageId ? [{ id: row.imageId, url: row.imageUrl!, order: row.imageOrder! }] : [],
       distanceKm: roundToHalfKm(row.distanceKm),
     })),
@@ -683,6 +707,7 @@ export type UpdateListingInput = {
   address?: string
   pickupOnCampus?: boolean
   meetsOnCampus?: boolean
+  campusSite?: string
 }
 
 export async function updateListing(
@@ -693,7 +718,7 @@ export async function updateListing(
   // Verify ownership first
   const existing = await prisma.listing.findUnique({
     where: { id, deletedAt: null },
-    select: { ownerId: true, itemValue: true, depositAmount: true, pickupOnCampus: true, meetsOnCampus: true },
+    select: { ownerId: true, itemValue: true, depositAmount: true, pickupOnCampus: true, meetsOnCampus: true, campus: true, campusSite: true },
   })
   if (!existing) throw new NotFoundError('Listing not found.')
   if (existing.ownerId !== ownerId) throw new ForbiddenError('You do not own this listing.')
@@ -720,10 +745,13 @@ export async function updateListing(
   if (existing.pickupOnCampus && !nextOnCampus && (data.latitude === undefined || data.longitude === undefined)) {
     throw new BadRequestError('Set a pickup area to move this listing off campus.')
   }
-  if (data.pickupOnCampus !== undefined || data.meetsOnCampus !== undefined) {
+  if (data.pickupOnCampus !== undefined || data.meetsOnCampus !== undefined || data.campusSite !== undefined) {
     const campus = nextOnCampus || nextMeets ? await ownerCampus(ownerId) : null
-    Object.assign(cleaned, { pickupOnCampus: nextOnCampus, meetsOnCampus: nextMeets, campus })
-    if (nextOnCampus && campus) Object.assign(cleaned, campusLocation(campus))
+    const campusSite = campus
+      ? pickCampusSite(campus, data.campusSite, existing.campus === campus ? existing.campusSite : null)
+      : null
+    Object.assign(cleaned, { pickupOnCampus: nextOnCampus, meetsOnCampus: nextMeets, campus, campusSite })
+    if (nextOnCampus && campus && campusSite) Object.assign(cleaned, campusLocation(campus, campusSite))
     // The campus's name was its address; an own-area pickup has none unless sent.
     if (existing.pickupOnCampus && !nextOnCampus) cleaned.address = data.address ?? null
   } else if (nextOnCampus) {

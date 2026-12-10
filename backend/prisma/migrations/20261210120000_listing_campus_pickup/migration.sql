@@ -3,4 +3,5 @@
 ALTER TABLE "listings"
   ADD COLUMN "pickupOnCampus" BOOLEAN NOT NULL DEFAULT false,
   ADD COLUMN "meetsOnCampus" BOOLEAN NOT NULL DEFAULT false,
-  ADD COLUMN "campus" "University";
+  ADD COLUMN "campus" "University",
+  ADD COLUMN "campusSite" TEXT;

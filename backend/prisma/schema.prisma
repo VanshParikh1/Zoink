@@ -133,10 +133,13 @@ model Listing {
   // owner's campus (latitude/longitude/city/address are that campus's, set by
   // listingService). meetsOnCampus: picked up in the owner's own area, but
   // they'll also bring it to campus. Never both. campus is the school either
-  // one refers to (the owner's at the time), null when neither is set.
+  // one refers to (the owner's at the time), null when neither is set, and
+  // campusSite which of its campuses (an id from UNIVERSITY_CAMPUSES in
+  // packages/shared/src/universities.ts, e.g. "UTM"; null = the main one).
   pickupOnCampus Boolean       @default(false)
   meetsOnCampus  Boolean       @default(false)
   campus         University?
+  campusSite     String?
   ownerId       String
   // Set when the owner deletes a listing someone has messaged about or
   // booked: those rows reference it (bookings are kept 7 years), so it stays

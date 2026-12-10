@@ -1,4 +1,4 @@
-import { UNIVERSITY_SHORT_LABELS, type University } from '@zoink/shared'
+import { campusShortLabel, type University } from '@zoink/shared'
 import { ListingBrowseItem } from '../../types'
 
 // Display formatting shared by ListingCard (rows) and ListingGridCard (grid).
@@ -9,12 +9,16 @@ export type ListingCardData = Pick<ListingBrowseItem, 'title' | 'category' | 'da
   pickupOnCampus?: boolean
   meetsOnCampus?: boolean
   campus?: University | null
+  campusSite?: string | null
 }
 
-/** "On campus · UofT" (picked up there) or "Meets on campus · UofT" (the
+/** "On campus · UTM" (picked up there) or "Meets on campus · TMU" (the
  *  owner brings it), or null for an own-area pickup. */
-export function campusPickupLabel(listing: Pick<ListingCardData, 'pickupOnCampus' | 'meetsOnCampus' | 'campus'>): string | null {
-  const school = listing.campus ? UNIVERSITY_SHORT_LABELS[listing.campus] : null
+export function campusPickupLabel(
+  listing: Pick<ListingCardData, 'pickupOnCampus' | 'meetsOnCampus' | 'campus' | 'campusSite'>
+): string | null {
+  // "UTM" where the school has several campuses, else the school ("TMU").
+  const school = listing.campus ? campusShortLabel(listing.campus, listing.campusSite) : null
   const base = listing.pickupOnCampus ? 'On campus' : listing.meetsOnCampus ? 'Meets on campus' : null
   if (!base) return null
   return school ? `${base} · ${school}` : base
