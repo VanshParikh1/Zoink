@@ -80,6 +80,10 @@ describe('Stripe object creation is idempotent per user', () => {
     assert.equal(result.accountId, 'acct_recorded')
     const create = calls.find((c) => c.method === 'accounts.create')!
     assert.equal(create.options?.idempotencyKey, 'connect-account-user-123')
+    // Students aren't asked business questions during onboarding.
+    assert.equal(create.params.business_type, 'individual')
+    assert.equal(create.params.business_profile.mcc, '7394')
+    assert.ok(create.params.business_profile.product_description)
   })
 
   test('an existing Connect account is reused without creating another', async () => {

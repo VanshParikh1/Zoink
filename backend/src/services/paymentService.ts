@@ -59,6 +59,9 @@ function getStripe(): StripeClient | null {
 // per-attempt timeout is sized so all three attempts plus the SDK's backoff
 // (0.5-2 s between tries) stay under 30 s: 3 x 8 s + ~3 s. A retry re-sends
 // the same headers, so it reuses the idempotency key we pass.
+// Stripe MCC 7394: Equipment, Tool, Furniture, and Appliance Rental and Leasing.
+export const CONNECT_MCC_EQUIPMENT_RENTAL = '7394'
+
 export const STRIPE_CLIENT_OPTIONS = {
   apiVersion: '2025-04-30.basil',
   timeout: 8_000,
@@ -545,7 +548,22 @@ export async function createConnectAccountLink(accountId: string | null | undefi
   if (!account) {
     // Keyed per user: a double-tapped "Set up payouts" returns the same Express
     // account instead of creating a second one whose id overwrites the first.
-    const acc = await stripe.accounts.create({ type: 'express' }, { idempotencyKey: `connect-account-${userId}` })
+    // Lenders are students renting out their own things, not businesses. Prefill
+    // the business questions Express onboarding would otherwise ask (industry,
+    // what you sell, website) so they only see the identity and bank steps.
+    const acc = await stripe.accounts.create(
+      {
+        type: 'express',
+        country: 'CA',
+        business_type: 'individual',
+        business_profile: {
+          mcc: CONNECT_MCC_EQUIPMENT_RENTAL,
+          product_description: 'Renting out personal items to other students through the Zoink app.',
+          url: 'https://zoinkit.app',
+        },
+      },
+      { idempotencyKey: `connect-account-${userId}` },
+    )
     account = acc.id
   }
 
