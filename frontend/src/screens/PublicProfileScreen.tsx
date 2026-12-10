@@ -73,6 +73,7 @@ export default function PublicProfileScreen() {
       <ProfileHeader
         profile={profile}
         caption={profile.verificationStatus === 'VERIFIED' ? 'Verified student' : 'Student'}
+        school={profile.university}
       />
 
       <View style={styles.sectionHead}>

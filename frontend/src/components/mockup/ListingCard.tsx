@@ -9,6 +9,7 @@ import { categoryAbbreviation } from '../../config/categories'
 import HardShadow from './HardShadow'
 import Thumb from './Thumb'
 import Badge, { BadgeVariant } from './Badge'
+import SchoolTag from './SchoolTag'
 import { listingDisplay, ListingCardData } from './listingFormat'
 
 const THUMB = 62
@@ -72,7 +73,7 @@ export default function ListingCard({ listing, subtitle, badge, caption, childre
           </View>
           {school ? (
             <View style={styles.side}>
-              <Badge label={school} variant="inkGreen" style={styles.sideBadge} />
+              <SchoolTag school={school} style={styles.sideBadge} />
               {badge ? (
                 <Badge label={badge.label} variant={badge.variant} style={styles.sideBadge} />
               ) : deposit ? (

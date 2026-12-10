@@ -95,6 +95,9 @@ export interface PublicProfileResponse {
   verifiedAt: string | null
   createdAt: string
   reputation: UserReputationResponse | null
+  /** Their school, for the profile's school tag. Missing from servers before
+   *  2026-12-10; null if it isn't known. */
+  university?: University | null
 }
 
 // GET /users/me/blocks — one row per user the caller has blocked.

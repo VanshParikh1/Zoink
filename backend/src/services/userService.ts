@@ -1,7 +1,8 @@
 import { randomBytes } from 'crypto'
 import type { MyProfileResponse, NotificationPreferences, PublicProfileResponse } from '@zoink/shared'
+import { universityForEmail } from '@zoink/shared'
 import prisma from '../utils/prisma'
-import { BookingStatus, DisputeStatus } from '@prisma/client'
+import { BookingStatus, DisputeStatus, University } from '@prisma/client'
 import { BadRequestError, ConflictError, NotFoundError } from '../utils/errors'
 import { CURRENT_TERMS_VERSION, CURRENT_PRIVACY_VERSION } from '../config/legal'
 import { signJWT } from './authService'
@@ -209,6 +210,9 @@ export async function getPublicProfile(userId: string, viewerId?: string): Promi
       verificationStatus: true,
       verifiedAt: true,
       createdAt: true,
+      // email only finds the school for accounts saved before the column; it isn't returned.
+      university: true,
+      email: true,
       reputation: {
         select: {
           reviewsReceivedCount: true,
@@ -227,8 +231,10 @@ export async function getPublicProfile(userId: string, viewerId?: string): Promi
     },
   })
   if (!user) throw new NotFoundError('User not found.')
+  const { email, university, ...rest } = user
   return {
-    ...user,
+    ...rest,
+    university: university ?? (universityForEmail(email) as University | null),
     verifiedAt: user.verifiedAt?.toISOString() ?? null,
     createdAt: user.createdAt.toISOString(),
     reputation: user.reputation

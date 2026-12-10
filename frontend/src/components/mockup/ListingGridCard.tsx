@@ -9,6 +9,7 @@ import { fillImageUrl } from '../../utils/cloudinaryImage'
 import { categoryAbbreviation } from '../../config/categories'
 import HardShadow from './HardShadow'
 import Badge, { BadgeVariant } from './Badge'
+import SchoolTag from './SchoolTag'
 import { listingDisplay, ListingCardData } from './listingFormat'
 
 const SHADOW = shadow.md
@@ -66,7 +67,7 @@ function ListingGridCard({ listing, width, badge, onPress, style }: Props) {
             <Badge label={deposit} variant="lime" style={styles.depositBadge} />
           ) : null}
           {school ? (
-            <Badge label={school} variant="inkGreen" style={[styles.schoolBadge, { maxWidth: imageSide / 2 }]} />
+            <SchoolTag school={school} style={[styles.schoolBadge, { maxWidth: imageSide / 2 }]} />
           ) : null}
           {/* On the photo, not under the price, so every card in a row stays the same height. */}
           {campus ? (
