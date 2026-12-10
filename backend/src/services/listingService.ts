@@ -1,6 +1,6 @@
 import prisma from '../utils/prisma'
-import { LISTING_PHOTOS_MAX } from '@zoink/shared'
-import { BookingStatus, Prisma } from '@prisma/client'
+import { LISTING_PHOTOS_MAX, UNIVERSITY_CAMPUSES, universityForEmail } from '@zoink/shared'
+import { BookingStatus, Prisma, type University } from '@prisma/client'
 import type { BrowseListingsResult, ListingCardItem, ListingResponse, MyListingItem, Page } from '@zoink/shared'
 import { z } from 'zod'
 import { NotFoundError, ForbiddenError, BadRequestError, ConflictError } from '../utils/errors'
@@ -67,6 +67,9 @@ const listingSelect = {
   publicLongitude: true,
   city: true,
   address: true,
+  pickupOnCampus: true,
+  meetsOnCampus: true,
+  campus: true,
   createdAt: true,
   updatedAt: true,
   ownerId: true,
@@ -158,6 +161,9 @@ export type BrowseListingsInput = {
   radiusKm?: number
   city?: string
   includeUnavailable?: boolean
+  // Only listings picked up on, or brought to, a campus; with campus, that one.
+  campusPickup?: boolean
+  campus?: University | null
   limit?: number
   offset?: number
   // When set, listings owned by anyone on the other side of a block with
@@ -185,14 +191,51 @@ export type CreateListingInput = {
   dailyPrice: number
   itemValue?: number
   depositAmount?: number
-  latitude: number
-  longitude: number
-  city: string
+  // Required unless pickupOnCampus (the schema checks).
+  latitude?: number
+  longitude?: number
+  city?: string
   address?: string
+  pickupOnCampus?: boolean
+  meetsOnCampus?: boolean
 }
 
-export async function createListing(ownerId: string, data: CreateListingInput): Promise<ListingResponse> {
-  assertNoProhibitedContent(data)
+// ── Campus pickup ─────────────────────────────────────────────────────────────
+
+/** The owner's school (see viewerCampus), required for campus pickup. */
+async function ownerCampus(ownerId: string): Promise<University> {
+  const campus = await viewerCampus(ownerId)
+  if (!campus) {
+    throw new BadRequestError("We couldn't tell which campus you're at, so campus pickup isn't available for this account.")
+  }
+  return campus
+}
+
+/** The user's school: the one they signed up with, else (accounts from
+ *  before that was stored) the one their email domain belongs to. Also the
+ *  "Campus pickup" browse filter's campus; null there means any campus. */
+export async function viewerCampus(viewerId?: string): Promise<University | null> {
+  if (!viewerId) return null
+  const viewer = await prisma.user.findUnique({ where: { id: viewerId }, select: { university: true, email: true } })
+  return viewer?.university ?? (universityForEmail(viewer?.email) as University | null)
+}
+
+/** The listing's location fields for an "On campus" pickup: its campus's. */
+function campusLocation(campus: University) {
+  const { latitude, longitude, city, address } = UNIVERSITY_CAMPUSES[campus]
+  return { latitude, longitude, city, address }
+}
+
+export async function createListing(ownerId: string, input: CreateListingInput): Promise<ListingResponse> {
+  assertNoProhibitedContent(input)
+
+  const pickupOnCampus = input.pickupOnCampus === true
+  const meetsOnCampus = !pickupOnCampus && input.meetsOnCampus === true
+  const campus = pickupOnCampus || meetsOnCampus ? await ownerCampus(ownerId) : null
+  const location = pickupOnCampus && campus
+    ? campusLocation(campus)
+    : { latitude: input.latitude!, longitude: input.longitude!, city: input.city!, address: input.address }
+  const data = { ...input, ...location, pickupOnCampus, meetsOnCampus, campus }
 
   const listing = await prisma.listing.create({
     data: {
@@ -371,6 +414,8 @@ function browseFilters(input: BrowseListingsInput): BrowseFilters {
     radiusKm,
     city,
     includeUnavailable = false,
+    campusPickup = false,
+    campus,
     viewerId,
     showReviewerListings = false,
   } = input
@@ -403,6 +448,11 @@ function browseFilters(input: BrowseListingsInput): BrowseFilters {
 
   if (city) {
     whereClauses.push(Prisma.sql`LOWER(l."city") = ${city.trim().toLowerCase()}`)
+  }
+
+  if (campusPickup) {
+    whereClauses.push(Prisma.sql`(l."pickupOnCampus" = true OR l."meetsOnCampus" = true)`)
+    if (campus) whereClauses.push(Prisma.sql`l."campus" = ${campus}::"University"`)
   }
 
   if (minPrice != null) {
@@ -532,6 +582,9 @@ type BrowsePageRow = {
   category: string
   dailyPrice: Prisma.Decimal
   depositAmount: Prisma.Decimal
+  pickupOnCampus: boolean
+  meetsOnCampus: boolean
+  campus: University | null
   imageId: string | null
   imageUrl: string | null
   imageOrder: number | null
@@ -550,6 +603,7 @@ export async function browseListingsPage(input: BrowseListingsInput, params: Pag
   const rows = await prisma.$queryRaw<BrowsePageRow[]>`
     SELECT p.id, p."distanceKm", p."distanceKey"::text AS "distanceKey", p."createdMs",
            l."ownerId", l.title, l.category, l."dailyPrice", l."depositAmount",
+           l."pickupOnCampus", l."meetsOnCampus", l.campus,
            img.id AS "imageId", img.url AS "imageUrl", img."order" AS "imageOrder"
     FROM (
       SELECT * FROM (
@@ -586,6 +640,9 @@ export async function browseListingsPage(input: BrowseListingsInput, params: Pag
       category: row.category,
       dailyPrice: row.dailyPrice.toString(),
       depositAmount: row.depositAmount.toString(),
+      pickupOnCampus: row.pickupOnCampus,
+      meetsOnCampus: row.meetsOnCampus,
+      campus: row.campus,
       images: row.imageId ? [{ id: row.imageId, url: row.imageUrl!, order: row.imageOrder! }] : [],
       distanceKm: roundToHalfKm(row.distanceKm),
     })),
@@ -624,6 +681,8 @@ export type UpdateListingInput = {
   longitude?: number
   city?: string
   address?: string
+  pickupOnCampus?: boolean
+  meetsOnCampus?: boolean
 }
 
 export async function updateListing(
@@ -634,7 +693,7 @@ export async function updateListing(
   // Verify ownership first
   const existing = await prisma.listing.findUnique({
     where: { id, deletedAt: null },
-    select: { ownerId: true, itemValue: true, depositAmount: true },
+    select: { ownerId: true, itemValue: true, depositAmount: true, pickupOnCampus: true, meetsOnCampus: true },
   })
   if (!existing) throw new NotFoundError('Listing not found.')
   if (existing.ownerId !== ownerId) throw new ForbiddenError('You do not own this listing.')
@@ -652,6 +711,27 @@ export async function updateListing(
   const cleaned: Record<string, unknown> = Object.fromEntries(
     Object.entries(data).filter(([, v]) => v !== undefined)
   )
+
+  // Campus pickup: what the listing will be after this edit. An "On campus"
+  // listing keeps its campus's location whatever else is sent; moving it off
+  // campus needs a new location, or it would sit at the campus pin.
+  const nextOnCampus = data.pickupOnCampus ?? existing.pickupOnCampus
+  const nextMeets = nextOnCampus ? false : (data.meetsOnCampus ?? existing.meetsOnCampus)
+  if (existing.pickupOnCampus && !nextOnCampus && (data.latitude === undefined || data.longitude === undefined)) {
+    throw new BadRequestError('Set a pickup area to move this listing off campus.')
+  }
+  if (data.pickupOnCampus !== undefined || data.meetsOnCampus !== undefined) {
+    const campus = nextOnCampus || nextMeets ? await ownerCampus(ownerId) : null
+    Object.assign(cleaned, { pickupOnCampus: nextOnCampus, meetsOnCampus: nextMeets, campus })
+    if (nextOnCampus && campus) Object.assign(cleaned, campusLocation(campus))
+    // The campus's name was its address; an own-area pickup has none unless sent.
+    if (existing.pickupOnCampus && !nextOnCampus) cleaned.address = data.address ?? null
+  } else if (nextOnCampus) {
+    delete cleaned.latitude
+    delete cleaned.longitude
+    delete cleaned.city
+    delete cleaned.address
+  }
   if (cleaned.dailyPrice !== undefined) {
     cleaned.dailyPrice = new Prisma.Decimal(cleaned.dailyPrice as number)
   }

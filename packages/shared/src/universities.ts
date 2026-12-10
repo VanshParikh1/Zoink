@@ -75,3 +75,25 @@ export const UNIVERSITY_SHORT_LABELS: Record<University, string> = {
   MCMASTER: 'McMaster',
   WATERLOO: 'Waterloo',
 }
+
+// Each school's main campus, for listings picked up "On campus". Pickup is
+// school-level only (owner decision 2026-12-10): the exact spot is sorted out
+// in messages, so this point only places the listing for distance sorting and
+// the map, and the listings_public_location trigger still moves it 200-500 m.
+export interface UniversityCampus {
+  latitude: number
+  longitude: number
+  city: string
+  /** Shown as the listing's pickup address, e.g. "University of Toronto, St. George campus". */
+  address: string
+}
+
+export const UNIVERSITY_CAMPUSES: Record<University, UniversityCampus> = {
+  UOFT: { latitude: 43.6629, longitude: -79.3957, city: 'Toronto', address: 'University of Toronto, St. George campus' },
+  TMU: { latitude: 43.6577, longitude: -79.3788, city: 'Toronto', address: 'Toronto Metropolitan University' },
+  LAURIER: { latitude: 43.4738, longitude: -80.5275, city: 'Waterloo', address: 'Wilfrid Laurier University, Waterloo campus' },
+  YORK: { latitude: 43.7735, longitude: -79.5019, city: 'Toronto', address: 'York University, Keele campus' },
+  ONTARIO_TECH: { latitude: 43.9448, longitude: -78.8965, city: 'Oshawa', address: 'Ontario Tech University, North Oshawa campus' },
+  MCMASTER: { latitude: 43.2609, longitude: -79.9192, city: 'Hamilton', address: 'McMaster University' },
+  WATERLOO: { latitude: 43.4723, longitude: -80.5449, city: 'Waterloo', address: 'University of Waterloo' },
+}

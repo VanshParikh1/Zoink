@@ -271,7 +271,9 @@ describe('browse and search (GET /listings)', () => {
     assert.deepEqual(distances, [...distances].sort((a, b) => a - b))
     assert.ok(distances[distances.length - 1] > 300, 'Ottawa is last')
     for (const id of excluded) assert.ok(!items.some((item) => item.id === id))
-    assert.deepEqual(Object.keys(items[0]).sort(), ['category', 'dailyPrice', 'depositAmount', 'distanceKm', 'id', 'images', 'ownerId', 'title'])
+    assert.deepEqual(Object.keys(items[0]).sort(), [
+      'campus', 'category', 'dailyPrice', 'depositAmount', 'distanceKm', 'id', 'images', 'meetsOnCampus', 'ownerId', 'pickupOnCampus', 'title',
+    ])
   })
 
   test('without a location: newest first; a search narrows it', async () => {

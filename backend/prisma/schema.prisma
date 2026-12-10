@@ -129,6 +129,14 @@ model Listing {
   // Street address — the owner, and a renter once their booking is CONFIRMED
   // (paid), are the only people it is returned to.
   address       String?
+  // Campus pickup (2026-12-10). pickupOnCampus: the pickup spot IS the
+  // owner's campus (latitude/longitude/city/address are that campus's, set by
+  // listingService). meetsOnCampus: picked up in the owner's own area, but
+  // they'll also bring it to campus. Never both. campus is the school either
+  // one refers to (the owner's at the time), null when neither is set.
+  pickupOnCampus Boolean       @default(false)
+  meetsOnCampus  Boolean       @default(false)
+  campus         University?
   ownerId       String
   // Set when the owner deletes a listing someone has messaged about or
   // booked: those rows reference it (bookings are kept 7 years), so it stays

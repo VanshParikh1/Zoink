@@ -107,6 +107,9 @@ export interface Listing {
   publicLongitude: number | null;
   city: string;
   address: string | null;
+  pickupOnCampus: boolean;
+  meetsOnCampus: boolean;
+  campus: University | null;
   ownerId: string;
   deletedAt: string | null;
   createdAt: string;
