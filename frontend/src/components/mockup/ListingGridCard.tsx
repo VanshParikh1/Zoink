@@ -89,10 +89,13 @@ function ListingGridCard({ listing, width, badge, onPress, style }: Props) {
           <Text style={styles.title} numberOfLines={TITLE_LINES}>
             {listing.title}
           </Text>
-          <Text style={type.price} numberOfLines={1}>
-            {price}
-            {deposit ? <Text style={styles.deposit}> · Deposit</Text> : null}
-          </Text>
+          <View style={styles.priceRow}>
+            <Text style={[type.price, styles.priceText]} numberOfLines={1}>
+              {price}
+            </Text>
+            {/* Deposit-backed; the screen-reader label says so in words. */}
+            {deposit ? <Feather name="shield" size={13} color={colors.greenText} /> : null}
+          </View>
         </View>
       </View>
     </HardShadow>
@@ -154,8 +157,13 @@ const styles = StyleSheet.create({
     top: space.sm,
     left: space.sm,
   },
-  deposit: {
-    color: colors.greenText,
+  priceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  priceText: {
+    flexShrink: 1,
   },
   schoolBadge: {
     position: 'absolute',
