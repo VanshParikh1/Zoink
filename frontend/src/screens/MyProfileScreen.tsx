@@ -386,17 +386,8 @@ export default function MyProfileScreen() {
         <ListRow icon="calendar" label="My bookings" onPress={() => go(() => nav.navigate('BookingHistory'))} />
         <ListRow icon="inbox" label="Requests" onPress={() => go(() => nav.navigate('BookingRequests'))} />
         <ListRow icon="message-square" label="Inbox" onPress={() => go(() => nav.navigate('MainApp', { tab: 'Inbox' }))} />
+        <ListRow icon="book-open" label="How to Zoink it" onPress={() => go(() => nav.navigate('HowZoinkWorks'))} />
         <ListRow icon="settings" label="Settings" onPress={() => go(() => nav.navigate('Settings'))} />
-      </RowGroup>
-
-      <GroupLabel>Help</GroupLabel>
-      <RowGroup>
-        <ListRow
-          icon="book-open"
-          label="How Zoink works"
-          value="Renting and lending, step by step"
-          onPress={() => go(() => nav.navigate('HowZoinkWorks'))}
-        />
       </RowGroup>
 
       {user?.role === 'ADMIN' ? (

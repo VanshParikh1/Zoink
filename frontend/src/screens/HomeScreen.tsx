@@ -14,7 +14,7 @@ import { usePagedList } from '../hooks/usePagedList'
 import { userMessage } from '../utils/userMessage'
 import { useTabLoad } from '../context/MainTabContext'
 import { colors } from '../theme/colors'
-import { space } from '../theme/tokens'
+import { radius, space } from '../theme/tokens'
 import { type } from '../theme/typography'
 import { LISTING_CATEGORIES } from '../config/categories'
 import { useTabBarClearance } from '../components/mockup/tabBarMetrics'
@@ -32,9 +32,8 @@ import { prefetchListingHero } from '../utils/cloudinaryImage'
 import { LoadFailedPanel } from '../components/LoadStates'
 import PullToRefresh from '../components/PullToRefresh'
 import InkCard from '../components/mockup/InkCard'
-import Button from '../components/mockup/Button'
 import { useAuth } from '../context/AuthContext'
-import { dismissGuideBanner, useGuideState } from '../services/guideState'
+import { dismissGuideBanner, GuideKind, useGuideState } from '../services/guideState'
 import { toast } from '../services/toast'
 
 type Nav = NativeStackNavigationProp<RootStackParamList>
@@ -59,6 +58,11 @@ const HEADLINE_COMPACT_SIZE = 24
 
 type QuickAction = { label: string; icon: keyof typeof Feather.glyphMap; route: 'CreateListing' | 'MyListings' | 'BookingHistory' | 'BookingRequests' }
 
+const GUIDE_BUTTONS: { kind: GuideKind; label: string; icon: keyof typeof Feather.glyphMap }[] = [
+  { kind: 'lending', label: 'Lending', icon: 'dollar-sign' },
+  { kind: 'renting', label: 'Renting', icon: 'shopping-bag' },
+]
+
 const QUICK_ACTIONS: QuickAction[] = [
   { label: 'List item', icon: 'plus', route: 'CreateListing' },
   { label: 'My listings', icon: 'package', route: 'MyListings' },
@@ -76,13 +80,15 @@ export default function HomeScreen() {
   const queryClient = useQueryClient()
   const { user } = useAuth()
   const guideState = useGuideState(user?.id)
-  const showGuideBanner = Boolean(user?.id) && guideState.loaded && !guideState.bannerDismissed
+  // Shows until it's dismissed or both guides have been gone through.
+  const showGuideBanner =
+    Boolean(user?.id) && guideState.loaded && !guideState.bannerDismissed && !(guideState.seen.renting && guideState.seen.lending)
 
   function hideGuideBanner() {
     if (!user?.id) return
     haptics.tap()
     dismissGuideBanner(user.id)
-    toast.info('No problem. "How Zoink works" is always in Profile › Help.')
+    toast.info('No problem. "How to Zoink it" is always in Profile › Your Zoink.')
   }
 
   // Null until the first visit has resolved a location (or fallen back).
@@ -175,24 +181,33 @@ export default function HomeScreen() {
         {showGuideBanner ? (
           <InkCard style={styles.guideBanner}>
             <View style={styles.guideTop}>
-              <Text style={styles.guideTitle}>New to Zoink?</Text>
-              <Pressable onPress={hideGuideBanner} hitSlop={12} accessibilityRole="button" accessibilityLabel="Dismiss the guide">
+              <Text style={styles.guideEyebrow}>How to Zoink</Text>
+              <Pressable onPress={hideGuideBanner} hitSlop={12} accessibilityRole="button" accessibilityLabel="Hide the guides">
                 <Feather name="x" size={20} color={colors.onInkMuted} />
               </Pressable>
             </View>
-            <Text style={styles.guideBody}>See how renting and lending work, step by step. Takes about a minute.</Text>
             <View style={styles.guideActions}>
-              <Button
-                label="Show me how"
-                size="sm"
-                onPress={() => {
-                  haptics.tap()
-                  nav.navigate('HowZoinkWorks')
-                }}
-              />
-              <Pressable onPress={hideGuideBanner} hitSlop={10} accessibilityRole="button">
-                <Text style={styles.guideLater}>Not now</Text>
-              </Pressable>
+              {GUIDE_BUTTONS.map(({ kind, label, icon }) => {
+                const seen = guideState.seen[kind]
+                return (
+                  <Pressable
+                    key={kind}
+                    style={({ pressed }) => [styles.guideTile, seen ? styles.guideTileSeen : null, pressed ? styles.guideTilePressed : null]}
+                    accessibilityRole="button"
+                    accessibilityLabel={seen ? `${label} guide, done` : `${label} guide`}
+                    onPress={() => {
+                      haptics.tap()
+                      nav.navigate('HowZoinkWorksGuide', { guide: kind })
+                    }}
+                  >
+                    <Feather name={seen ? 'check' : icon} size={18} color={colors.ink} />
+                    <View style={styles.flexShrink}>
+                      <Text style={styles.guideTileTitle} numberOfLines={1}>{label}</Text>
+                      <Text style={styles.guideTileSub} numberOfLines={1}>{seen ? 'Done' : 'Guide'}</Text>
+                    </View>
+                  </Pressable>
+                )
+              })}
             </View>
           </InkCard>
         ) : null}
@@ -366,24 +381,44 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  guideTitle: {
-    ...type.section,
-    color: colors.onInk,
-  },
-  guideBody: {
-    ...type.bodySm,
-    color: colors.onInkMuted,
+  guideEyebrow: {
+    ...type.eyebrow,
+    fontSize: 13,
+    lineHeight: 16,
+    color: colors.green,
   },
   guideActions: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.xxl,
-    marginTop: space.xs,
+    gap: space.md,
   },
-  guideLater: {
+  guideTile: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    paddingVertical: space.md,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.card,
+    backgroundColor: colors.green,
+  },
+  guideTileSeen: {
+    backgroundColor: colors.surface,
+  },
+  guideTilePressed: {
+    opacity: 0.85,
+  },
+  flexShrink: {
+    flexShrink: 1,
+  },
+  guideTileTitle: {
     ...type.label,
-    color: colors.onInkMuted,
-    textDecorationLine: 'underline',
+    fontSize: 16,
+    lineHeight: 20,
+    color: colors.ink,
+  },
+  guideTileSub: {
+    ...type.caption,
+    color: colors.ink,
   },
   quickCard: {
     gap: space.sm,

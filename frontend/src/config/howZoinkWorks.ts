@@ -27,7 +27,6 @@ export type Guide = {
   tagline: string
   icon: 'shopping-bag' | 'dollar-sign'
   cards: GuideCard[]
-  cta: string
 }
 
 const pct = (rate: number) => `${Number((rate * 100).toFixed(1))}%`
@@ -40,7 +39,6 @@ export const GUIDES: Record<GuideKind, Guide> = {
     title: 'How renting works',
     tagline: 'Borrow what you need from students nearby.',
     icon: 'shopping-bag',
-    cta: 'Start browsing',
     cards: [
       {
         visual: 'browse',
@@ -73,7 +71,6 @@ export const GUIDES: Record<GuideKind, Guide> = {
     title: 'How lending works',
     tagline: 'Earn from things you already own.',
     icon: 'dollar-sign',
-    cta: 'List an item',
     cards: [
       {
         visual: 'list',

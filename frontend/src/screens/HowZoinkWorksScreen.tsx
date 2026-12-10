@@ -20,14 +20,14 @@ type Nav = NativeStackNavigationProp<RootStackParamList>
 
 const ORDER: GuideKind[] = ['renting', 'lending']
 
-/** Picks one of the two walkthroughs. Reached from the Home banner and Profile > Help. */
+/** Picks one of the two walkthroughs. Reached from Profile › Your Zoink › How to Zoink it. */
 export default function HowZoinkWorksScreen() {
   const nav = useNavigation<Nav>()
   const { user } = useAuth()
   const guideState = useGuideState(user?.id)
 
   return (
-    <Screen header={<ScreenHeader title="How Zoink works" back />} contentStyle={styles.content}>
+    <Screen header={<ScreenHeader title="How to Zoink it" back />} contentStyle={styles.content}>
       <Text style={styles.intro}>
         Two quick walkthroughs, about a minute each. Pick the side you're on, or go through both.
       </Text>
@@ -66,7 +66,7 @@ export default function HowZoinkWorksScreen() {
         )
       })}
 
-      <Text style={styles.footnote}>You can come back to this anytime from Profile › Help.</Text>
+      <Text style={styles.footnote}>You can come back to this anytime from Profile › Your Zoink.</Text>
     </Screen>
   )
 }
