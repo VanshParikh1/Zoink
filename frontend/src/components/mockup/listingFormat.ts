@@ -1,4 +1,4 @@
-import { campusShortLabel, type University } from '@zoink/shared'
+import { UNIVERSITY_SHORT_LABELS, campusShortLabel, type University } from '@zoink/shared'
 import { ListingBrowseItem } from '../../types'
 
 // Display formatting shared by ListingCard (rows) and ListingGridCard (grid).
@@ -10,6 +10,8 @@ export type ListingCardData = Pick<ListingBrowseItem, 'title' | 'category' | 'da
   meetsOnCampus?: boolean
   campus?: University | null
   campusSite?: string | null
+  // The owner's school, for the top-right tag; browse/search cards only.
+  ownerUniversity?: University | null
 }
 
 /** "On campus · UTM" (picked up there) or "Meets on campus · TMU" (the
@@ -52,6 +54,7 @@ export function listingDisplay(listing: ListingCardData) {
   const hasDeposit = Number(listing.depositAmount) > 0
   const deposit = hasDeposit ? DEPOSIT_BACKED : null
   const campus = campusPickupLabel(listing)
+  const school = listing.ownerUniversity && UNIVERSITY_SHORT_LABELS[listing.ownerUniversity] ? listing.ownerUniversity : null
   const depositHeld = hasDeposit ? `${formatDollars(listing.depositAmount)} held` : null
 
   const accessibilityLabel = [
@@ -60,6 +63,7 @@ export function listingDisplay(listing: ListingCardData) {
     distance ? `${distance} away` : null,
     deposit ? `${formatDollars(listing.depositAmount)} deposit held` : null,
     campus,
+    school ? UNIVERSITY_SHORT_LABELS[school] : null,
   ]
     .filter(Boolean)
     .join(', ')
@@ -69,6 +73,7 @@ export function listingDisplay(listing: ListingCardData) {
     deposit,
     depositHeld,
     campus,
+    school,
     imageUrl: listing.images?.[0]?.url,
     accessibilityLabel,
   }

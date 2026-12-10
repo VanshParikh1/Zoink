@@ -35,7 +35,7 @@ import InkCard from '../components/mockup/InkCard'
 import Button from '../components/mockup/Button'
 import TextField from '../components/mockup/TextField'
 import { GroupLabel, ListRow, RowGroup } from '../components/mockup/RowGroup'
-import { universityFromEmail } from '../utils/university'
+import { universityForEmail } from '@zoink/shared'
 import { useRenderProbe } from '../utils/perfMarks'
 import { toast } from '../services/toast'
 import { DetailLoadingScreen, isWaitingOffline, LoadFailedPanel } from '../components/LoadStates'
@@ -272,9 +272,8 @@ export default function MyProfileScreen() {
     }
     : profile
 
-  const university = universityFromEmail(profile.email)
-  const verified = profile.verificationStatus === 'VERIFIED' ? 'Verified student' : 'Student'
-  const caption = university ? `${university} · ${verified}` : verified
+  const school = profile.university ?? universityForEmail(profile.email)
+  const caption = profile.verificationStatus === 'VERIFIED' ? 'Verified student' : 'Student'
 
   return (
     <Screen
@@ -291,7 +290,7 @@ export default function MyProfileScreen() {
         </InkCard>
       ) : null}
 
-      <ProfileHeader profile={displayProfile} caption={caption} onAvatarPress={() => go(handlePickAvatar)} avatarBusy={uploading}>
+      <ProfileHeader profile={displayProfile} caption={caption} school={school} onAvatarPress={() => go(handlePickAvatar)} avatarBusy={uploading}>
         {!editing ? <Button label="Edit profile" variant="secondary" onPress={() => go(() => setEditing(true))} /> : null}
       </ProfileHeader>
 

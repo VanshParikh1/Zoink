@@ -95,6 +95,9 @@ export interface PublicProfileResponse {
   verifiedAt: string | null
   createdAt: string
   reputation: UserReputationResponse | null
+  /** Their school, for the profile's school tag. Missing from servers before
+   *  2026-12-10; null if it isn't known. */
+  university?: University | null
 }
 
 // GET /users/me/blocks — one row per user the caller has blocked.
@@ -341,6 +344,9 @@ export type ListingCardItem = Pick<
   /** The first photo only (or none). */
   images: ListingImageSummary[]
   distanceKm: number | null
+  /** The owner's school, for the card's school tag. Missing from servers
+   *  before 2026-12-10; null if the owner's school isn't known. */
+  ownerUniversity?: University | null
 }
 
 /** GET /listings/me?limit=…, most recent booking activity first. */

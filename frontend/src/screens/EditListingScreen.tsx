@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Alert, StyleSheet, Text, View } from 'react-native'
 import * as ImagePicker from 'expo-image-picker'
 import * as Location from 'expo-location'
@@ -82,6 +82,19 @@ export default function EditListingScreen() {
 
   const wasOnCampus = listing?.pickupOnCampus === true
   const movingOffCampus = wasOnCampus && !onCampus
+  // Memoized so the map keeps its starting spot across re-renders.
+  const savedCoords = useMemo(
+    () => (listing && !wasOnCampus ? { latitude: listing.latitude, longitude: listing.longitude } : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [listing?.id, wasOnCampus]
+  )
+  // A My-area spot moved on the map or by search (not just the saved one).
+  const areaMoved =
+    !onCampus &&
+    !movingOffCampus &&
+    areaCoords !== null &&
+    savedCoords !== null &&
+    (areaCoords.latitude !== savedCoords.latitude || areaCoords.longitude !== savedCoords.longitude)
 
   /** Where an own-area pickup goes when the listing moves off campus. */
   async function offCampusCoords(): Promise<Coords | null> {
@@ -142,6 +155,7 @@ export default function EditListingScreen() {
             }
           : {}),
         ...(offCampus ? { latitude: offCampus.latitude, longitude: offCampus.longitude } : {}),
+        ...(areaMoved && areaCoords ? { latitude: areaCoords.latitude, longitude: areaCoords.longitude } : {}),
       })
       queryClient.setQueryData(queryKeys.listing(listingId), updated)
       if (updated.campusSite) setLastCampus(user?.id, updated.campusSite)
@@ -266,8 +280,9 @@ export default function EditListingScreen() {
           onChangeMeetsOnCampus={setMeetsOnCampus}
           campusSite={campusSite}
           onChangeCampusSite={setCampusSite}
-          // The spot can't be edited here, except to set one when leaving campus.
-          showArea={movingOffCampus}
+          // My area: the map starts at the listing's saved spot (a listing
+          // leaving campus starts from the device, as on Create).
+          initialCoords={savedCoords}
           onCoords={setAreaCoords}
           onCity={setCity}
         />

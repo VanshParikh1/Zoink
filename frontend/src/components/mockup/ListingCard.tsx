@@ -9,6 +9,7 @@ import { categoryAbbreviation } from '../../config/categories'
 import HardShadow from './HardShadow'
 import Thumb from './Thumb'
 import Badge, { BadgeVariant } from './Badge'
+import SchoolTag from './SchoolTag'
 import { listingDisplay, ListingCardData } from './listingFormat'
 
 const THUMB = 62
@@ -29,7 +30,7 @@ type Props = {
 
 /** One listing row: photo, title, price (and distance when the data has it), deposit badge. */
 export default function ListingCard({ listing, subtitle, badge, caption, children, onPress, style }: Props) {
-  const { priceLine, deposit, campus, imageUrl, accessibilityLabel } = listingDisplay(listing)
+  const { priceLine, deposit, campus, school, imageUrl, accessibilityLabel } = listingDisplay(listing)
 
   return (
     <HardShadow
@@ -70,7 +71,20 @@ export default function ListingCard({ listing, subtitle, badge, caption, childre
               </View>
             ) : null}
           </View>
-          {badge ? <Badge label={badge.label} variant={badge.variant} /> : deposit ? <Badge label={deposit} variant="lime" /> : null}
+          {school ? (
+            <View style={styles.side}>
+              <SchoolTag school={school} style={styles.sideBadge} />
+              {badge ? (
+                <Badge label={badge.label} variant={badge.variant} style={styles.sideBadge} />
+              ) : deposit ? (
+                <Badge label={deposit} variant="lime" style={styles.sideBadge} />
+              ) : null}
+            </View>
+          ) : badge ? (
+            <Badge label={badge.label} variant={badge.variant} />
+          ) : deposit ? (
+            <Badge label={deposit} variant="lime" />
+          ) : null}
         </View>
         {children}
       </View>
@@ -105,6 +119,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.lg,
+  },
+  // School tag on top, deposit (or status) under it, both right-aligned.
+  side: {
+    alignSelf: 'stretch',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    gap: space.xs,
+    maxWidth: '40%',
+  },
+  sideBadge: {
+    alignSelf: 'flex-end',
   },
   cardWithFooter: {
     gap: space.md,

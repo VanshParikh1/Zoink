@@ -4,19 +4,23 @@ import Feather from '@expo/vector-icons/Feather'
 import { colors } from '../../theme/colors'
 import { border, space } from '../../theme/tokens'
 import { type } from '../../theme/typography'
+import type { University } from '@zoink/shared'
 import { PublicProfile, MyProfile } from '../../types'
 import { fillImageUrl } from '../../utils/cloudinaryImage'
 import { initialsOf } from '../../utils/initials'
 import Card from './Card'
 import HardShadow from './HardShadow'
 import Thumb from './Thumb'
+import SchoolTag from './SchoolTag'
 
 const AVATAR = 72
 
 type Props = {
   profile: PublicProfile | MyProfile
-  /** "UofT · Verified student" */
+  /** "Verified student" */
   caption: string
+  /** Their school, shown as a tag in its colours under the name. */
+  school?: University | null
   /** Makes the avatar a button (photo upload) with an edit badge. */
   onAvatarPress?: () => void
   avatarBusy?: boolean
@@ -33,7 +37,7 @@ export function overallRating(profile: PublicProfile | MyProfile): string | null
   return (ratings.reduce((sum, value) => sum + value, 0) / ratings.length).toFixed(1)
 }
 
-export default function ProfileHeader({ profile, caption, onAvatarPress, avatarBusy = false, children }: Props) {
+export default function ProfileHeader({ profile, caption, school, onAvatarPress, avatarBusy = false, children }: Props) {
   const name = [profile.firstName, profile.lastName].filter(Boolean).join(' ')
   const rating = overallRating(profile)
   const stats = [
@@ -78,7 +82,14 @@ export default function ProfileHeader({ profile, caption, onAvatarPress, avatarB
           <Text style={styles.name} accessibilityRole="header">
             {name}
           </Text>
-          <Text style={styles.caption}>{caption}</Text>
+          {school ? (
+            <View style={styles.schoolRow}>
+              <SchoolTag school={school} size={13} />
+              <Text style={styles.caption}>{caption}</Text>
+            </View>
+          ) : (
+            <Text style={styles.caption}>{caption}</Text>
+          )}
         </View>
       </View>
 
@@ -135,6 +146,12 @@ const styles = StyleSheet.create({
   name: {
     ...type.h2,
     color: colors.ink,
+  },
+  schoolRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: space.sm,
   },
   caption: {
     ...type.caption,

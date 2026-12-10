@@ -611,6 +611,8 @@ type BrowsePageRow = {
   imageId: string | null
   imageUrl: string | null
   imageOrder: number | null
+  ownerUniversity: University | null
+  ownerEmail: string
 }
 
 /** GET /listings with `limit` and no `offset`, or with a `cursor`: one page of
@@ -627,7 +629,8 @@ export async function browseListingsPage(input: BrowseListingsInput, params: Pag
     SELECT p.id, p."distanceKm", p."distanceKey"::text AS "distanceKey", p."createdMs",
            l."ownerId", l.title, l.category, l."dailyPrice", l."depositAmount",
            l."pickupOnCampus", l."meetsOnCampus", l.campus, l."campusSite",
-           img.id AS "imageId", img.url AS "imageUrl", img."order" AS "imageOrder"
+           img.id AS "imageId", img.url AS "imageUrl", img."order" AS "imageOrder",
+           ou.university AS "ownerUniversity", ou.email AS "ownerEmail"
     FROM (
       SELECT * FROM (
         SELECT filtered.id, filtered."distanceKm", ${distanceKeySql} AS "distanceKey", filtered."createdMs"
@@ -647,6 +650,7 @@ export async function browseListingsPage(input: BrowseListingsInput, params: Pag
       LIMIT ${size + 1}
     ) p
     JOIN listings l ON l.id = p.id
+    JOIN users ou ON ou.id = l."ownerId"
     LEFT JOIN LATERAL (
       SELECT i.id, i.url, i."order" FROM listing_images i
       WHERE i."listingId" = l.id ORDER BY i."order" LIMIT 1
@@ -669,6 +673,8 @@ export async function browseListingsPage(input: BrowseListingsInput, params: Pag
       campusSite: row.campusSite,
       images: row.imageId ? [{ id: row.imageId, url: row.imageUrl!, order: row.imageOrder! }] : [],
       distanceKm: roundToHalfKm(row.distanceKm),
+      // The email only finds the school for accounts saved before the column; it isn't sent.
+      ownerUniversity: row.ownerUniversity ?? (universityForEmail(row.ownerEmail) as University | null),
     })),
     nextCursor: page.nextCursor,
   }
