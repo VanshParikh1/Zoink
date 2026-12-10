@@ -7,7 +7,7 @@ export const PRIVACY_VERSION = '1.0'
 export const PRIVACY_TEXT = `# Zoink — Privacy Policy
 
 **Effective date:** September 8, 2026
-**Last updated:** September 8, 2026
+**Last updated:** December 10, 2026
 ---
 
 ## 1. Introduction
@@ -18,7 +18,7 @@ This policy explains what personal information we collect, why we collect it, wh
 
 We follow Canada's **Personal Information Protection and Electronic Documents Act (PIPEDA)**. Zoink currently operates only in Ontario and only for users aged 18 and over.
 
-**Privacy contact:** zoinksupport@gmail.com. That address reaches the person accountable for privacy at Zoink: Vansh Parikh, 2 Goderich Drive, Brampton, Ontario L7A5A7.
+**Privacy contact:** zoinksupport@gmail.com. That address reaches the person accountable for privacy at Zoink: Vansh Parikh.
 
 ## 2. What we collect
 
@@ -191,6 +191,6 @@ We may update this policy. If a change materially affects how we handle your per
 Questions, requests, or complaints about privacy:
 
 **Vansh Parikh** — Privacy contact for Zoink
-2 Goderich Drive, Brampton, Ontario L7A5A7
+Ontario, Canada
 zoinksupport@gmail.com
 `

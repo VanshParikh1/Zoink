@@ -30,7 +30,7 @@ Both documents now reflect all three. What's left is below.
 | --- | --- |
 | `{{EFFECTIVE_DATE}}` | Date you actually publish |
 | `{{FULL LEGAL NAME}}` | Your legal name, since Zoink isn't incorporated. If you register a business name in Ontario you can write "Zoink, a business name registered by ___" |
-| `2 Goderich Drive, {{CITY}}, Ontario {{POSTAL CODE}}` | Your home address, per your decision. See D1 for what that means in practice. |
+| Mailing address | Removed 2026-12-10: docs list only zoinksupport@gmail.com and "Ontario, Canada". Add a PO box or virtual mailbox here later if wanted; never a home address. |
 | `zoinksupport@gmail.com` / `zoinksupport@gmail.com` | Can be the same inbox |
 | `{{HOSTING PROVIDER}}` | Whoever runs the Postgres DB and the API (Railway, Neon, Render, Fly…), plus the region |
 | `{{IF THE LANDING SITE USES ANALYTICS…}}` | privacy.md §13 — depends what's in `landing/` |
