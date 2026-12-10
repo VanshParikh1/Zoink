@@ -28,7 +28,7 @@ type Props = {
 
 /** Vertical listing card for grids and carousels: square photo, two-line title, price. */
 function ListingGridCard({ listing, width, badge, onPress, style }: Props) {
-  const { priceLine, deposit, campus, school, imageUrl, accessibilityLabel } = listingDisplay(listing)
+  const { price, distance, deposit, campus, school, imageUrl, accessibilityLabel } = listingDisplay(listing)
   // The shadow sits in HardShadow's right/bottom padding, so the card itself
   // is the cell width minus the offset.
   const cardWidth = width - SHADOW
@@ -61,10 +61,16 @@ function ListingGridCard({ listing, width, badge, onPress, style }: Props) {
           ) : (
             <Text style={styles.fallbackTag}>{categoryAbbreviation(listing.category)}</Text>
           )}
+          {/* Top left: a status (My listings) or the distance; the deposit is in the price line. */}
           {badge ? (
             <Badge label={badge.label} variant={badge.variant} style={styles.depositBadge} />
-          ) : deposit ? (
-            <Badge label={deposit} variant="lime" style={styles.depositBadge} />
+          ) : distance ? (
+            <Badge
+              label={distance}
+              variant="surface"
+              icon={<Feather name="navigation" size={10} color={colors.ink} />}
+              style={styles.depositBadge}
+            />
           ) : null}
           {school ? (
             <SchoolTag school={school} style={[styles.schoolBadge, { maxWidth: imageSide / 2 }]} />
@@ -84,7 +90,8 @@ function ListingGridCard({ listing, width, badge, onPress, style }: Props) {
             {listing.title}
           </Text>
           <Text style={type.price} numberOfLines={1}>
-            {priceLine}
+            {price}
+            {deposit ? <Text style={styles.deposit}> · Deposit</Text> : null}
           </Text>
         </View>
       </View>
@@ -146,6 +153,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: space.sm,
     left: space.sm,
+  },
+  deposit: {
+    color: colors.greenText,
   },
   schoolBadge: {
     position: 'absolute',
