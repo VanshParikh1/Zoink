@@ -3,7 +3,7 @@ import { Platform } from 'react-native'
 import * as SecureStore from 'expo-secure-store'
 
 // The "How Zoink works" guide's progress on this device, per user: whether
-// the Home banner was dismissed (or a guide finished, which also retires it)
+// the Home banner was dismissed (it also goes once both guides are seen)
 // and which of the two guides have been seen. Kept in a small in-memory store
 // so Home, the guide picker and Profile all update the moment it changes.
 
@@ -90,8 +90,8 @@ export async function dismissGuideBanner(userId: string) {
   await write(key(userId, 'banner_dismissed'))
 }
 
-/** Marks one guide as seen. Finishing either guide also retires the banner. */
+/** Marks one guide as seen. The Home banner goes once both have been. */
 export async function markGuideSeen(userId: string, guide: GuideKind) {
-  if (currentUserId === userId) publish({ ...state, bannerDismissed: true, seen: { ...state.seen, [guide]: true } })
-  await Promise.all([write(key(userId, `seen_${guide}`)), write(key(userId, 'banner_dismissed'))])
+  if (currentUserId === userId) publish({ ...state, seen: { ...state.seen, [guide]: true } })
+  await write(key(userId, `seen_${guide}`))
 }

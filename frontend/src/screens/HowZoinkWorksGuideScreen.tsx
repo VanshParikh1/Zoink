@@ -50,14 +50,8 @@ export default function HowZoinkWorksGuideScreen() {
 
   function finish() {
     haptics.press()
-    // Closes the guide (and the picker under it) first, so Back from where
-    // the button leads doesn't land in the guide again.
-    if (params.guide === 'lending') {
-      nav.popTo('MainApp')
-      nav.navigate('CreateListing')
-    } else {
-      nav.popTo('MainApp', { tab: 'Search' })
-    }
+    // Closes the guide (and the picker under it, when there) back to Home.
+    nav.popTo('MainApp', { tab: 'Home' })
   }
 
   return (
@@ -83,9 +77,8 @@ export default function HowZoinkWorksGuideScreen() {
             </View>
           ) : (
             <View style={styles.finish}>
-              <Button label={guide.cta} variant="zoink" onPress={finish} />
-              <Button label="Done" variant="link" onPress={() => nav.goBack()} />
-              <Text style={styles.footnote}>Find this guide anytime in Profile › Help.</Text>
+              <Button label="Back to home" variant="zoink" onPress={finish} />
+              <Text style={styles.footnote}>Find this anytime in Profile › Your Zoink › How to Zoink it.</Text>
             </View>
           )}
         </View>
