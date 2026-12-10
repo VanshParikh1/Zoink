@@ -7,13 +7,13 @@ export const TERMS_VERSION = '1.1'
 export const TERMS_TEXT = `# Zoink — Terms of Service
 
 **Effective date:** September 8, 2026
-**Last updated:** December 8, 2026
+**Last updated:** December 10, 2026
 
 ---
 
 ## 1. Who we are and what these terms cover
 
-Zoink ("Zoink", "we", "us", "our") is a peer-to-peer rental marketplace operated as a sole proprietorship by **Vansh Parikh**, located at **2 Goderich Drive, Brampton, Ontario L7A5A7**. You can reach us at **zoinksupport@gmail.com**.
+Zoink ("Zoink", "we", "us", "our") is a peer-to-peer rental marketplace operated as a sole proprietorship by **Vansh Parikh** in Ontario, Canada. You can reach us at **zoinksupport@gmail.com**.
 
 Zoink is not incorporated. The operator is personally the contracting party under these Terms.
 
@@ -268,5 +268,5 @@ Before starting a formal proceeding, please email zoinksupport@gmail.com so we h
 - **No waiver.** If we do not enforce a term, that is not a waiver of our right to enforce it later.
 - **Assignment.** You may not assign these Terms. We may assign them to a successor, including on incorporation of the business or a sale of its assets.
 - **Language.** These Terms are drafted in English.
-- **Contact.** zoinksupport@gmail.com · 2 Goderich Drive, Brampton, Ontario L7A5A7
+- **Contact.** zoinksupport@gmail.com · Ontario, Canada
 `
