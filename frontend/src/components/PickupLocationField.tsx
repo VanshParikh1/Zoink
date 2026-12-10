@@ -30,9 +30,11 @@ type Props = {
   /** Which of the school's campuses (UNIVERSITY_CAMPUSES id); null = its main one. */
   campusSite: string | null
   onChangeCampusSite: (campusId: string) => void
-  /** Show the area search and map when "My area" is picked. Edit hides them
-   *  unless the listing is moving off campus (it has no location editor). */
+  /** Show the area search and map when "My area" is picked. */
   showArea?: boolean
+  /** The spot the listing already has (Edit); the map starts there and the
+   *  device location isn't used unless asked for. */
+  initialCoords?: Coords | null
   /** The spot picked on the map, by search or from the device; null if none yet. */
   onCoords: (coords: Coords | null) => void
   /** A city name from the device's location, to fill the City field. */
@@ -54,6 +56,7 @@ export default function PickupLocationField({
   campusSite,
   onChangeCampusSite,
   showArea = true,
+  initialCoords = null,
   onCoords,
   onCity,
 }: Props) {
@@ -113,7 +116,7 @@ export default function PickupLocationField({
         </>
       ) : (
         <>
-          {showArea ? <PickupAreaPicker onCoords={onCoords} onCity={onCity} /> : null}
+          {showArea ? <PickupAreaPicker initialCoords={initialCoords} onCoords={onCoords} onCity={onCity} /> : null}
           {school ? (
             <View style={styles.toggleRow}>
               <View style={styles.toggleTextBlock}>
@@ -140,10 +143,11 @@ export default function PickupLocationField({
 }
 
 /** Search, map and "Use my current location" for an own-area pickup. */
-function PickupAreaPicker({ onCoords, onCity }: Pick<Props, 'onCoords' | 'onCity'>) {
+function PickupAreaPicker({ initialCoords, onCoords, onCity }: Pick<Props, 'initialCoords' | 'onCoords' | 'onCity'>) {
   const [deviceCoords, setDeviceCoords] = useState<Coords | null>(null)
   const [locationStatus, setLocationStatus] = useState<LocationStatus>('idle')
-  const [pinOverride, setPinOverride] = useState<Coords | null>(null)
+  // Edit starts from the listing's saved spot; Create from the device.
+  const [pinOverride, setPinOverride] = useState<Coords | null>(initialCoords ?? null)
   const [locationQuery, setLocationQuery] = useState('')
   const [locationSearching, setLocationSearching] = useState(false)
   const [locationSearchError, setLocationSearchError] = useState('')
@@ -197,6 +201,7 @@ function PickupAreaPicker({ onCoords, onCity }: Pick<Props, 'onCoords' | 'onCity
   // so opening the form never pops a permission prompt; otherwise the user
   // taps "Use my current location".
   useEffect(() => {
+    if (initialCoords) return
     Location.getForegroundPermissionsAsync()
       .then((permission) => {
         if (permission.status === 'granted') refreshLocation(true)
