@@ -247,6 +247,12 @@ export default function SettingsScreen() {
           <GroupLabel>Support</GroupLabel>
           <RowGroup>
             <ListRow
+              icon="book-open"
+              label="How Zoink works"
+              value="Renting and lending, step by step"
+              onPress={() => nav.navigate('HowZoinkWorks')}
+            />
+            <ListRow
               icon="help-circle"
               label="Questions or something not working?"
               value={SUPPORT_EMAIL}
