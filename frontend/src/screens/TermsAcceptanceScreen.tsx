@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react'
 import {
+  LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
   Pressable,
@@ -25,13 +26,10 @@ import Chip from '../components/mockup/Chip'
 import { userMessage } from '../utils/userMessage'
 import { useSubmit } from '../hooks/useSubmit'
 import { toast } from '../services/toast'
+import { isAtBottom } from '../utils/scrollBottom'
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'TermsAcceptance'>
 type ScreenRoute = RouteProp<RootStackParamList, 'TermsAcceptance'>
-
-// Tolerance so "reached the bottom" fires reliably across devices/rounding,
-// rather than requiring the scroll offset to land exactly on the max.
-const SCROLL_BOTTOM_TOLERANCE = 20
 
 type Tab = 'terms' | 'privacy'
 
@@ -201,20 +199,57 @@ export default function TermsAcceptanceScreen() {
   const bothScrolled = scrolledTerms && scrolledPrivacy
   const canAccept = isView ? false : bothScrolled && agreedToTerms && confirmedAge && !submitting
 
-  function handleScroll(which: Tab) {
-    return (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent
-      const reachedBottom =
-        layoutMeasurement.height + contentOffset.y >= contentSize.height - SCROLL_BOTTOM_TOLERANCE
+  // Measured sizes, kept outside the scroll event: on Android the event's own
+  // contentSize/layoutMeasurement can be stale or missing on the final
+  // momentum frame, which left people stuck at the bottom with nothing
+  // registered. onLayout and onContentSizeChange are reliable on both
+  // platforms, so the bottom check uses these whenever they are known.
+  const viewportHeight = useRef(0)
+  const contentHeight = useRef(0)
+  const offsetY = useRef(0)
+  // The tab whose document is currently laid out in the ScrollView, so a
+  // size report from the previous document can't mark the new one as read.
+  const tabRef = useRef<Tab>(tab)
+  tabRef.current = tab
 
-      if (!reachedBottom) return
-      if (which === 'terms') setScrolledTerms(true)
-      else setScrolledPrivacy(true)
+  function markRead(which: Tab) {
+    if (which === 'terms') setScrolledTerms(true)
+    else setScrolledPrivacy(true)
+  }
+
+  function checkBottom() {
+    if (isAtBottom(offsetY.current, viewportHeight.current, contentHeight.current)) {
+      markRead(tabRef.current)
     }
   }
 
+  function handleScrollEvent(event: NativeSyntheticEvent<NativeScrollEvent>) {
+    const { layoutMeasurement, contentOffset, contentSize } = event.nativeEvent
+    offsetY.current = contentOffset?.y ?? offsetY.current
+    // Fall back to the event's sizes only until onLayout/onContentSizeChange
+    // have reported.
+    if (!viewportHeight.current && layoutMeasurement?.height) viewportHeight.current = layoutMeasurement.height
+    if (!contentHeight.current && contentSize?.height) contentHeight.current = contentSize.height
+    checkBottom()
+  }
+
+  function handleLayout(event: LayoutChangeEvent) {
+    viewportHeight.current = event.nativeEvent.layout.height
+    checkBottom()
+  }
+
+  function handleContentSizeChange(_w: number, h: number) {
+    contentHeight.current = h
+    checkBottom()
+  }
+
   function switchTab(next: Tab) {
+    if (next === tab) return
     setTab(next)
+    // The new document reports its own height via onContentSizeChange. Until
+    // then the old height stands in: at offset 0 that can't count as the
+    // bottom of a document longer than the screen.
+    offsetY.current = 0
     scrollViewRef.current?.scrollTo({ y: 0, animated: false })
   }
 
@@ -328,8 +363,12 @@ export default function TermsAcceptanceScreen() {
           ref={scrollViewRef}
           style={styles.scroll}
           contentContainerStyle={styles.scrollContent}
-          onScroll={handleScroll(tab)}
-          scrollEventThrottle={64}
+          onScroll={handleScrollEvent}
+          onScrollEndDrag={handleScrollEvent}
+          onMomentumScrollEnd={handleScrollEvent}
+          onLayout={handleLayout}
+          onContentSizeChange={handleContentSizeChange}
+          scrollEventThrottle={32}
           showsVerticalScrollIndicator
         >
           <MarkdownDocument markdown={tab === 'terms' ? TERMS_TEXT : PRIVACY_TEXT} />
