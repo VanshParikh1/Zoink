@@ -48,6 +48,7 @@ Facebook Marketplace and campus group chats have no answer for: "item comes back
 - McMaster University: `mcmaster.ca`
 - Ontario Tech University: `ontariotechu.net`, `ontariotechu.ca`
 - University of Waterloo: `uwaterloo.ca`
+- University of Guelph: `uoguelph.ca`
 
 Sign-up stays open to every school above (decision 2026-10-29), even though the marketing pilot targets one campus. Do not add or remove a school without an explicit product decision.
 

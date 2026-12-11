@@ -20,6 +20,7 @@ test('the allowlist: every school and every accepted domain', () => {
     ONTARIO_TECH: ['ontariotechu.net'],
     MCMASTER: ['mcmaster.ca'],
     WATERLOO: ['uwaterloo.ca'],
+    GUELPH: ['uoguelph.ca'],
   })
   assert.deepEqual(Object.keys(UNIVERSITY_LABELS).sort(), Object.keys(UNIVERSITY_EMAIL_DOMAINS).sort())
 })

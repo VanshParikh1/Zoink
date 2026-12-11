@@ -558,6 +558,7 @@ enum University {
   ONTARIO_TECH
   MCMASTER
   WATERLOO
+  GUELPH
 }
 
 enum VerificationPurpose {

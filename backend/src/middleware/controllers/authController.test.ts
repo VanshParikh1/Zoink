@@ -220,6 +220,7 @@ test('validate(RegisterSchema) accepts a matching email for every university in 
     ['ONTARIO_TECH', 'student@ontariotechu.net'],
     ['MCMASTER', 'student@mcmaster.ca'],
     ['WATERLOO', 'student@uwaterloo.ca'],
+    ['GUELPH', 'student@uoguelph.ca'],
   ]
 
   for (const [university, email] of validCombos) {

@@ -2,7 +2,7 @@
 
 export type Role = "USER" | "ADMIN";
 
-export type University = "UOFT" | "TMU" | "LAURIER" | "YORK" | "ONTARIO_TECH" | "MCMASTER" | "WATERLOO";
+export type University = "UOFT" | "TMU" | "LAURIER" | "YORK" | "ONTARIO_TECH" | "MCMASTER" | "WATERLOO" | "GUELPH";
 
 export type VerificationPurpose = "VERIFY_EMAIL" | "PASSWORD_RESET";
 
