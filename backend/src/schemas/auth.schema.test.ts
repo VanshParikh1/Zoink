@@ -28,6 +28,7 @@ test('registration accepts every domain of the chosen school', () => {
     ['ONTARIO_TECH', 'sam@ontariotechu.net'],
     ['LAURIER', 'sam@mylaurier.ca'],
     ['WATERLOO', 'sam@uwaterloo.ca'],
+    ['GUELPH', 'sam@uoguelph.ca'],
   ]) {
     assert.equal(register(email, university).success, true, `${university} ${email}`)
   }

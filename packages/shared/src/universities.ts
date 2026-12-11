@@ -16,6 +16,7 @@ export const UNIVERSITY_EMAIL_DOMAINS: Record<University, readonly string[]> = {
   ONTARIO_TECH: ['ontariotechu.net'],
   MCMASTER: ['mcmaster.ca'],
   WATERLOO: ['uwaterloo.ca'],
+  GUELPH: ['uoguelph.ca'],
 }
 
 // Domains sign-up no longer accepts (staff and faculty addresses, D-8).
@@ -63,6 +64,7 @@ export const UNIVERSITY_LABELS: Record<University, string> = {
   ONTARIO_TECH: 'Ontario Tech University',
   MCMASTER: 'McMaster University',
   WATERLOO: 'University of Waterloo',
+  GUELPH: 'University of Guelph',
 }
 
 // Short display names for compact UI (e.g. the sign-up universities card).
@@ -74,6 +76,7 @@ export const UNIVERSITY_SHORT_LABELS: Record<University, string> = {
   ONTARIO_TECH: 'Ontario Tech',
   MCMASTER: 'McMaster',
   WATERLOO: 'Waterloo',
+  GUELPH: 'Guelph',
 }
 
 // Each school's campuses, for listings picked up "On campus" or brought to
@@ -119,6 +122,7 @@ export const UNIVERSITY_CAMPUSES: Record<University, readonly UniversityCampus[]
   ],
   MCMASTER: [{ id: 'MAIN', short: 'McMaster', name: 'Main campus', latitude: 43.2609, longitude: -79.9192, city: 'Hamilton', address: 'McMaster University' }],
   WATERLOO: [{ id: 'MAIN', short: 'Waterloo', name: 'Main campus', latitude: 43.4723, longitude: -80.5449, city: 'Waterloo', address: 'University of Waterloo' }],
+  GUELPH: [{ id: 'MAIN', short: 'Guelph', name: 'Main campus', latitude: 43.5327, longitude: -80.2262, city: 'Guelph', address: 'University of Guelph' }],
 }
 
 /** The school's campus with this id; with no (or an unknown) id, its main campus. */

@@ -14,6 +14,7 @@ const SCHOOL_COLORS: Record<University, { bg: string; fg: string }> = {
   ONTARIO_TECH: { bg: '#003C71', fg: '#E75D2A' }, // blue, orange text
   MCMASTER: { bg: '#7A003C', fg: '#FDBF57' }, // maroon, gold text
   WATERLOO: { bg: '#000000', fg: '#FED34C' }, // black, gold text
+  GUELPH: { bg: '#C20430', fg: '#FFC72A' }, // red, gold text
 }
 
 type Props = {
