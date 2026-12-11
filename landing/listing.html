@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>A listing on Zoink</title>
+  <meta name="description" content="Someone shared a listing on Zoink. Rent what you need from students on your campus.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f4ede1">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Zoink">
+  <meta property="og:title" content="Check out this listing on Zoink">
+  <meta property="og:description" content="Need it once? Zoink it. Rent from students on your campus.">
+  <meta property="og:image" content="https://zoink.vercel.app/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="apple-itunes-app" content="app-id=6796438083">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <style>
+    :root {
+      --acid: #00ef20;
+      --ink: #040f0f;
+      --cream: #f4ede1;
+      --paper: #fff9ef;
+      --muted: #4f574f;
+      color-scheme: light;
+      font-family: "Trebuchet MS", "Avenir Next", Verdana, sans-serif;
+      color: var(--ink);
+      background: var(--cream);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; line-height: 1.5; background: var(--cream); }
+    main {
+      width: min(460px, calc(100% - 36px));
+      margin: 0 auto;
+      padding: calc(48px + env(safe-area-inset-top)) 0 calc(36px + env(safe-area-inset-bottom));
+    }
+    img.logo { width: 72px; height: 72px; border: 2px solid var(--ink); border-radius: 18px; box-shadow: 4px 4px 0 var(--ink); margin-bottom: 28px; }
+    h1 { margin: 0 0 12px; font-size: clamp(36px, 10vw, 48px); line-height: 0.95; letter-spacing: -0.05em; font-weight: 950; }
+    p { margin: 0 0 28px; color: var(--muted); font-size: 17px; }
+    .actions { display: grid; gap: 16px; }
+    a { color: inherit; text-decoration: none; }
+    .button {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 52px; padding: 14px 18px;
+      border: 2px solid var(--ink); border-radius: 999px;
+      background: var(--acid); color: var(--ink);
+      box-shadow: 5px 5px 0 var(--ink);
+      font-size: 16px; font-weight: 900;
+    }
+    .button:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--ink); }
+    .button.secondary { background: #fff; }
+    .small { margin-top: 24px; font-size: 14px; }
+    :focus-visible { outline: 3px solid #248232; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <img class="logo" src="assets/apple-touch-icon.png" alt="Zoink">
+    <h1>Someone shared a listing with you</h1>
+    <p>Open it in the Zoink app to see the photos, price and dates. New to Zoink? Get the app, sign up with your school email, then tap the link again.</p>
+    <div class="actions">
+      <a class="button" id="open" href="zoink://">Open in Zoink</a>
+      <a class="button secondary" href="https://apps.apple.com/ca/app/id6796438083">Get Zoink on the App Store</a>
+    </div>
+    <p class="small"><a href="/">What is Zoink?</a></p>
+  </main>
+  <script>
+    // Same id rule as the app (frontend/src/navigation/deepLinks.ts). Anything
+    // else just opens the app.
+    var id = new URLSearchParams(location.search).get('id') || '';
+    if (/^[A-Za-z0-9_-]{1,64}$/.test(id)) {
+      document.getElementById('open').href = 'zoink://listing/' + id;
+    }
+  </script>
+</body>
+</html>
