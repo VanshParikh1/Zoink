@@ -13,6 +13,7 @@
     "test": "node --test --require ts-node/register src/config/*.test.ts src/utils/*.test.ts src/services/*.test.ts src/middleware/*.test.ts src/schemas/*.test.ts src/middleware/controllers/*.test.ts src/scripts/*.test.ts",
     "test:integration": "NODE_ENV=test node --test --test-concurrency=1 --require ts-node/register src/integration-tests/*.integration.test.ts",
     "smoke:week7": "ts-node src/scripts/week7SmokeFlow.ts",
+    "seed:store-demo": "ts-node src/scripts/seedStoreDemo.ts",
     "admin:grant": "ts-node src/scripts/manageAdminRole.ts grant",
     "admin:revoke": "ts-node src/scripts/manageAdminRole.ts revoke",
     "user:suspend": "ts-node src/scripts/manageSuspension.ts suspend",
