@@ -42,6 +42,7 @@ import { campusPickupLabel, dailyPriceLabel, DEPOSIT_BACKED, distanceLabel, list
 import LocationMapPreview from '../components/LocationMapPreview'
 import { DetailFallbackScreen, DetailLoadingScreen, isWaitingOffline, LISTING_UNAVAILABLE } from '../components/LoadStates'
 import { toast } from '../services/toast'
+import { listingShareMessage } from '../config/share'
 import { useSubmit } from '../hooks/useSubmit'
 import { useGoBack } from '../navigation/useGoBack'
 
@@ -120,9 +121,14 @@ export default function ListingDetailScreen() {
   async function handleShare() {
     if (!listing) return
 
-    await Share.share({
-      message: `Check out "${listing.title}" on Zoink - $${listing.dailyPrice}/day in ${listing.city}`,
-    })
+    // The link goes in the message, not Share's `url`: Android ignores `url`,
+    // and on iOS some apps (Messages, WhatsApp) drop the message when both are
+    // set. Inline, every app shows it as a tappable link.
+    try {
+      await Share.share({ message: listingShareMessage(listing), title: listing.title })
+    } catch (err: any) {
+      toast.failure(err, { action: "Couldn't open sharing. Please try again." })
+    }
   }
 
   function handleReport() {
