@@ -48,33 +48,33 @@ import { calculateCommission, calculateOwnerPayout } from '../services/paymentSe
 // Keyed by listing slug (and "avatar-<user key>" / "pickup-<listing slug>").
 // Replace each 'TODO' with a verified image URL; 'TODO' entries are skipped.
 export const PHOTO_URLS: Record<string, string[]> = {
-  'avatar-maya': ['TODO'],
-  'avatar-daniel': ['TODO'],
-  'avatar-priya': ['TODO'],
-  'avatar-liam': ['TODO'],
-  'avatar-sofia': ['TODO'],
-  'avatar-arjun': ['TODO'],
-  'avatar-hannah': ['TODO'],
+  'avatar-maya': ['https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=1200&q=80'],
+  'avatar-daniel': ['https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=1200&q=80'],
+  'avatar-priya': ['https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=1200&q=80'],
+  'avatar-liam': ['https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=1200&q=80'],
+  'avatar-sofia': ['https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=1200&q=80'],
+  'avatar-arjun': ['https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=1200&q=80'],
+  'avatar-hannah': ['https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=1200&q=80'],
   'avatar-wei': ['TODO'],
-  'avatar-noah': ['TODO'],
-  'avatar-fatima': ['TODO'],
-  'ti84': ['TODO'],
-  'ringlight': ['TODO', 'TODO'],
-  'sony-a6400': ['TODO', 'TODO'],
-  'dji-mini': ['TODO', 'TODO'],
-  'drill': ['TODO', 'TODO'],
-  'hammock': ['TODO'],
-  'projector': ['TODO'],
-  'jbl-partybox': ['TODO', 'TODO'],
-  'tent': ['TODO', 'TODO'],
-  'bike': ['TODO', 'TODO'],
-  'switch-oled': ['TODO', 'TODO'],
-  'grad-gown': ['TODO'],
-  'raspberry-pi': ['TODO'],
-  'clrs-textbook': ['TODO'],
-  'snowboard': ['TODO', 'TODO'],
-  'instax': ['TODO'],
-  'pickup-sony-a6400': ['TODO', 'TODO'],
+  'avatar-noah': ['https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=1200&q=80'],
+  'avatar-fatima': ['https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1200&q=80'],
+  'ti84': ['https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=1200&q=80'],
+  'ringlight': ['https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1200&q=80'],
+  'sony-a6400': ['https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1502920917128-1aa500764cbd?auto=format&fit=crop&w=1200&q=80'],
+  'dji-mini': ['https://images.unsplash.com/photo-1473968512647-3e447244af8f?auto=format&fit=crop&w=1200&q=80'],
+  'drill': ['https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1572981779307-38b8cabb2407?auto=format&fit=crop&w=1200&q=80'],
+  'hammock': ['https://images.unsplash.com/photo-1530124566582-a618bc2615dc?auto=format&fit=crop&w=1200&q=80'],
+  'projector': ['https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=1200&q=80'],
+  'jbl-partybox': ['https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1589003077984-894e133dabab?auto=format&fit=crop&w=1200&q=80'],
+  'tent': ['https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=1200&q=80'],
+  'bike': ['https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1571068316344-75bc76f77890?auto=format&fit=crop&w=1200&q=80'],
+  'switch-oled': ['https://images.unsplash.com/photo-1578303512597-81e6cc155b3e?auto=format&fit=crop&w=1200&q=80'],
+  'grad-gown': ['https://images.unsplash.com/photo-1495707902641-75cac588d2e9?auto=format&fit=crop&w=1200&q=80'],
+  'raspberry-pi': ['https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=1200&q=80'],
+  'clrs-textbook': ['https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=1200&q=80'],
+  'snowboard': ['https://images.unsplash.com/photo-1551698618-1dfe5d97d256?auto=format&fit=crop&w=1200&q=80'],
+  'instax': ['https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=1200&q=80'],
+  'pickup-sony-a6400': ['https://images.unsplash.com/photo-1495707902641-75cac588d2e9?auto=format&fit=crop&w=1200&q=80', 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1200&q=80'],
 }
 
 const photosFor = (key: string) => (PHOTO_URLS[key] ?? []).filter((url) => url && url !== 'TODO')
@@ -132,22 +132,22 @@ type SeedListing = {
 
 const LISTINGS: SeedListing[] = [
   // Maya's own
-  { slug: 'ti84', owner: 'maya', title: 'TI-84 Plus CE Graphing Calculator', description: 'Works great, fresh batteries and the cable. Exam-approved model for most first and second year courses.', category: 'Electronics', dailyPrice: 5, itemValue: 160, depositAmount: 30, pickup: { mode: 'area', lat: 43.6683, lng: -79.4046, city: 'Toronto', address: 'The Annex', meetsOnCampus: { site: 'UTSG' } }, rating: { avg: 4.9, count: 7 } },
-  { slug: 'ringlight', owner: 'maya', title: '18" Ring Light with Tripod', description: 'Dimmable ring light with a 160 cm tripod and phone holder. Good for presentations, interviews and portraits.', category: 'Audio/Video', dailyPrice: 8, itemValue: 90, depositAmount: 20, pickup: { mode: 'campus', site: 'UTSG' }, rating: { avg: 4.8, count: 5 } },
+  { slug: 'ti84', owner: 'maya', title: 'Over-Ear Wireless Headphones', description: 'Noise-cancelling, about 30 hours of battery, with the case and charging cable. Great for exam season in the library.', category: 'Electronics', dailyPrice: 5, itemValue: 160, depositAmount: 30, pickup: { mode: 'area', lat: 43.6683, lng: -79.4046, city: 'Toronto', address: 'The Annex', meetsOnCampus: { site: 'UTSG' } }, rating: { avg: 4.9, count: 7 } },
+  { slug: 'ringlight', owner: 'maya', title: 'Beginner DJ Controller', description: 'Two-deck controller with USB cable and a laptop stand. Plug in and mix for a rez party or a set.', category: 'Audio/Video', dailyPrice: 8, itemValue: 90, depositAmount: 20, pickup: { mode: 'campus', site: 'UTSG' }, rating: { avg: 4.8, count: 5 } },
   // Others
   { slug: 'sony-a6400', owner: 'liam', title: 'Sony a6400 Camera Kit', description: 'Mirrorless body with the 16-50mm lens, two batteries, charger and a 64GB card. Perfect for a short film or event shoot.', category: 'Cameras', dailyPrice: 35, itemValue: 1000, depositAmount: 150, pickup: { mode: 'campus', site: 'MAIN' }, rating: { avg: 4.9, count: 11 } },
   { slug: 'dji-mini', owner: 'liam', title: 'DJI Mini 2 Drone', description: 'Folds up small, three batteries and a carry case. Registered and ready to fly, please follow campus and local rules.', category: 'Cameras', dailyPrice: 30, itemValue: 600, depositAmount: 120, pickup: { mode: 'area', lat: 43.6532, lng: -79.3832, city: 'Toronto', address: 'Dundas Square area', meetsOnCampus: { site: 'MAIN' } }, rating: { avg: 4.8, count: 6 } },
   { slug: 'drill', owner: 'daniel', title: 'DeWalt 20V Cordless Drill Set', description: 'Drill/driver with two batteries, charger and a bit set. Great for move-in day and putting furniture together.', category: 'Tools', dailyPrice: 12, itemValue: 200, depositAmount: 40, pickup: { mode: 'area', lat: 43.6618, lng: -79.4117, city: 'Toronto', address: 'Harbord Village' }, rating: { avg: 4.7, count: 9 } },
-  { slug: 'hammock', owner: 'daniel', title: 'Double Camping Hammock with Straps', description: 'Lightweight two-person hammock, tree-friendly straps and a stuff sack. Fine for Trinity Bellwoods or a weekend away.', category: 'Outdoors', dailyPrice: 6, itemValue: 60, depositAmount: 15, pickup: { mode: 'campus', site: 'UTM' }, rating: { avg: 4.6, count: 3 } },
+  { slug: 'hammock', owner: 'daniel', title: 'Home Tool Set (120 piece)', description: 'Screwdrivers, wrenches, pliers and sockets in a carry case. Handy for move-in day and furniture builds.', category: 'Tools', dailyPrice: 6, itemValue: 60, depositAmount: 15, pickup: { mode: 'campus', site: 'UTM' }, rating: { avg: 4.6, count: 3 } },
   { slug: 'projector', owner: 'priya', title: 'Portable Projector, 1080p', description: 'Projects up to 120" with HDMI and USB-C. Built-in speaker, remote and a short HDMI cable included.', category: 'Audio/Video', dailyPrice: 18, itemValue: 300, depositAmount: 60, pickup: { mode: 'campus', site: 'UTSC' }, rating: { avg: 4.8, count: 8 } },
   { slug: 'jbl-partybox', owner: 'priya', title: 'JBL PartyBox 110 Speaker', description: 'Loud Bluetooth speaker with lights. Charged and ready to go, with the power cable. Good for a rez party or a picnic.', category: 'Audio/Video', dailyPrice: 25, itemValue: 450, depositAmount: 80, pickup: { mode: 'area', lat: 43.6709, lng: -79.3866, city: 'Toronto', address: 'Yonge and Bloor' }, rating: { avg: 4.9, count: 12 } },
   { slug: 'tent', owner: 'sofia', title: 'Coleman 4-Person Dome Tent', description: 'Sets up in about ten minutes, fits four sleeping bags. Rainfly, stakes and footprint included.', category: 'Outdoors', dailyPrice: 15, itemValue: 250, depositAmount: 50, pickup: { mode: 'area', lat: 43.6841, lng: -79.4231, city: 'Toronto', address: 'Wychwood', meetsOnCampus: { site: 'KEELE' } }, rating: { avg: 4.7, count: 6 } },
   { slug: 'bike', owner: 'sofia', title: 'Single-Speed City Bike (Medium)', description: 'Light and easy to ride. Lock and front light included. Fits about 5\'6" to 6\'0".', category: 'Sports', dailyPrice: 14, itemValue: 450, depositAmount: 90, pickup: { mode: 'area', lat: 43.6531, lng: -79.4076, city: 'Toronto', address: 'Trinity Bellwoods' }, rating: { avg: 4.6, count: 5 } },
   { slug: 'switch-oled', owner: 'arjun', title: 'Nintendo Switch OLED + 2 Controllers', description: 'Dock, two Joy-Con pairs and Mario Kart 8. Ideal for a games night.', category: 'Electronics', dailyPrice: 14, itemValue: 450, depositAmount: 80, pickup: { mode: 'campus', site: 'MAIN' }, rating: { avg: 4.9, count: 10 } },
-  { slug: 'grad-gown', owner: 'hannah', title: 'Graduation Gown and Hood (Medium)', description: 'Black gown with hood and cap, cleaned and pressed. Fits about 5\'4" to 5\'9".', category: 'Clothing', dailyPrice: 10, itemValue: 120, depositAmount: 25, pickup: { mode: 'campus', site: 'WATERLOO' }, rating: { avg: 5.0, count: 4 } },
-  { slug: 'raspberry-pi', owner: 'wei', title: 'Raspberry Pi 5 Starter Kit', description: 'Pi 5 (8GB) with case, power supply, microSD card and HDMI cable. Handy for a course project or a weekend build.', category: 'Electronics', dailyPrice: 9, itemValue: 190, depositAmount: 40, pickup: { mode: 'area', lat: 43.6555, lng: -79.4010, city: 'Toronto', address: 'Kensington Market' }, rating: { avg: 4.8, count: 5 } },
+  { slug: 'grad-gown', owner: 'hannah', title: '50mm f/1.8 Camera Lens', description: 'Sharp prime lens for portraits and low light, with front and rear caps. Fits most mirrorless bodies via adapter.', category: 'Cameras', dailyPrice: 10, itemValue: 120, depositAmount: 25, pickup: { mode: 'campus', site: 'WATERLOO' }, rating: { avg: 5.0, count: 4 } },
+  { slug: 'raspberry-pi', owner: 'wei', title: 'Studio Monitor Headphones', description: 'Closed-back, wired with a coiled cable and a 3.5mm adapter. Good for editing and mixing.', category: 'Electronics', dailyPrice: 9, itemValue: 190, depositAmount: 40, pickup: { mode: 'area', lat: 43.6555, lng: -79.4010, city: 'Toronto', address: 'Kensington Market' }, rating: { avg: 4.8, count: 5 } },
   { slug: 'clrs-textbook', owner: 'wei', title: 'Introduction to Algorithms (CLRS), 4th ed.', description: 'Clean copy, a few pencil notes. Rent it for the term instead of buying.', category: 'Books', dailyPrice: 5, itemValue: 140, depositAmount: 20, pickup: { mode: 'area', lat: 43.6555, lng: -79.4010, city: 'Toronto', address: 'Kensington Market' }, rating: { avg: 4.7, count: 3 } },
-  { slug: 'snowboard', owner: 'noah', title: 'Burton Snowboard 156cm with Bindings', description: 'All-mountain board, freshly waxed. Bindings fit boots size 8 to 11. No boots or helmet.', category: 'Sports', dailyPrice: 22, itemValue: 450, depositAmount: 90, pickup: { mode: 'area', lat: 43.6662, lng: -79.4192, city: 'Toronto', address: 'High Park' }, rating: { avg: 4.8, count: 7 } },
+  { slug: 'snowboard', owner: 'noah', title: 'All-mountain skis + poles (170cm)', description: 'All-mountain skis with poles, freshly waxed. Bindings fit boots size 8 to 11. No boots or helmet.', category: 'Sports', dailyPrice: 22, itemValue: 450, depositAmount: 90, pickup: { mode: 'area', lat: 43.6662, lng: -79.4192, city: 'Toronto', address: 'High Park' }, rating: { avg: 4.8, count: 7 } },
   { slug: 'instax', owner: 'fatima', title: 'Fujifilm Instax Mini 11', description: 'Instant camera with a fresh battery set. Film is not included, bring your own pack of 10.', category: 'Cameras', dailyPrice: 6, itemValue: 100, depositAmount: 20, pickup: { mode: 'area', lat: 43.6770, lng: -79.3480, city: 'Toronto', address: 'The Danforth' }, rating: { avg: 4.9, count: 4 } },
 ]
 
@@ -342,12 +342,12 @@ async function main() {
     { from: 'renter', minsAgo: 215, body: 'See you then, thanks so much!' },
   ])
 
-  // Fatima asking to rent Maya's ring light.
+  // Fatima asking to rent Maya's DJ controller.
   const ringConvo = await conversation('ringlight', 'fatima', [
-    { from: 'renter', minsAgo: 180, body: 'Hi Maya, is the ring light available next week? I have a recorded interview on Thursday.' },
+    { from: 'renter', minsAgo: 180, body: 'Hi Maya, is the DJ controller available next week? I am playing a small set on Thursday.' },
     { from: 'owner', minsAgo: 150, body: 'Hi Fatima! It is free then. I just saw your request and will accept it shortly.' },
     { from: 'renter', minsAgo: 140, body: 'Thank you! Could we meet at Robarts Library, front entrance?' },
-    { from: 'owner', minsAgo: 120, body: 'Sure, Robarts works. I will bring the tripod and the phone holder too.' },
+    { from: 'owner', minsAgo: 120, body: 'Sure, Robarts works. I will bring the USB cable and the laptop stand too.' },
     { from: 'renter', minsAgo: 115, body: 'Perfect, I will message when I am close.' },
   ])
 
@@ -442,7 +442,7 @@ async function main() {
     ],
   })
 
-  // 4. Pending request on Maya's own listing: Fatima wants the ring light next week.
+  // 4. Pending request on Maya's own listing: Fatima wants the DJ controller next week.
   await booking('ringlight', 'fatima', 3, 4, {
     status: BookingStatus.PENDING,
     paymentStatus: PaymentStatus.PENDING_AUTH,
