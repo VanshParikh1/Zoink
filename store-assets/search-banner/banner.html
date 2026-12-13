@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:F9;src:url("../../node_modules/@expo-google-fonts/fira-sans/900Black/FiraSans_900Black.ttf")}
+@font-face{font-family:F4;src:url("../../node_modules/@expo-google-fonts/fira-sans/500Medium/FiraSans_500Medium.ttf")}
+html,body{margin:0;width:3840px;height:2560px;background:#f4ede1;overflow:hidden}
+.t{position:absolute;left:240px;top:0;height:2560px;width:2100px;display:flex;flex-direction:column;justify-content:center}
+.pill{align-self:flex-start;background:#6edc33;color:#0b1410;font:900 84px F9;letter-spacing:2px;padding:30px 80px;border-radius:200px}
+h1{font:900 260px/245px F9;letter-spacing:-12px;color:#0b1410;margin:90px 0 80px}
+p{font:500 100px/130px F4;color:#3b4540;margin:0}
+.ph{position:absolute;left:2380px;top:180px;width:1160px;height:2200px;overflow:hidden}
+.ph img{position:absolute;width:1206px;left:-143px;top:-585px;transform-origin:0 0;}
+</style>
+<div class="t"><div class="pill">NEAR YOU</div><h1>Gear from students near you</h1><p>Rent cameras, speakers, tools and more from students on your campus.</p></div>
+<div class="ph" id="ph"><img src="../final/6.1/02.png"></div>
+<script>
+// crop phone (x143..1063, y585..2525 of the 1206x2622 shot) and scale to fit
+const w=945,h=1940,s=2200/h, ph=document.getElementById('ph'), im=ph.firstChild;
+ph.style.width=(w*s)+'px';ph.style.height='2200px';ph.style.left=(2380+ (1160-w*s)/2)+'px';
+im.style.transform='scale('+s+')';im.style.left=(-143*s)+'px';im.style.top=(-585*s)+'px';
+</script>
