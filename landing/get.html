@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Get Zoink | Early access</title>
-  <meta name="description" content="Rent what you need from students on your campus. Join Zoink early access.">
+  <title>Get Zoink | Download on the App Store</title>
+  <meta name="description" content="Rent what you need from students on your campus. Download Zoink free on the App Store.">
+  <meta name="apple-itunes-app" content="app-id=6796438083">
   <meta name="theme-color" content="#f4ede1">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
@@ -239,6 +240,18 @@
     .foot a { color: var(--forest); text-decoration: underline; text-underline-offset: 2px; }
     .foot a:hover, .foot a:focus-visible { color: var(--ink); }
 
+    .store-badge {
+      display: inline-flex; align-items: center; gap: 10px; min-height: 60px; margin: 8px 0 4px;
+      padding: 9px 22px 9px 15px; border: 1.5px solid #a6a6a6; border-radius: 14px;
+      background: #000; color: #fff; text-decoration: none; line-height: 1;
+    }
+    .store-badge svg { width: 32px; height: 32px; flex: none; }
+    .store-badge span { display: flex; flex-direction: column; gap: 3px; text-align: left;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif; }
+    .store-badge small { font-size: 12px; font-weight: 500; }
+    .store-badge strong { font-size: 27px; font-weight: 600; letter-spacing: -0.02em; }
+    .shot { display: block; width: 100%; height: auto; margin: 22px 0 6px; border: 2px solid var(--ink); border-radius: 22px; }
+
     @media (prefers-reduced-motion: reduce) {
       .button { transition: none; }
     }
@@ -257,37 +270,21 @@
       </svg>
     </a>
 
-    <p class="kicker">Early access</p>
+    <p class="kicker">Out now on iPhone</p>
     <h1>Don't buy it. <span class="marker">Zoink it.</span></h1>
-    <p class="lead">Rent cameras, speakers, tools and more from <strong>verified students on your campus</strong>. Get in early, before the App Store launch.</p>
+    <p class="lead">Rent cameras, speakers, tools and more from <strong>verified students on your campus</strong>. Free on the App Store.</p>
 
-    <ol class="steps">
-      <li class="step">
-        <span class="number">1</span>
-        <div class="step-body">
-          <h2>Get TestFlight</h2>
-          <p>Apple's official app for trying apps before they launch. Free, takes 10 seconds.</p>
-          <a class="button secondary" href="https://apps.apple.com/app/testflight/id899247664">Install TestFlight</a>
-        </div>
-      </li>
-      <li class="step dark">
-        <span class="number">2</span>
-        <div class="step-body">
-          <h2>Join Zoink</h2>
-          <p>Come back here and tap below, then tap <b>Accept</b> and <b>Install</b>.</p>
-          <a class="button" href="https://testflight.apple.com/join/vVTe7zv3">
-            Join Zoink early access
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </a>
-        </div>
-      </li>
-    </ol>
+    <a class="store-badge" href="https://apps.apple.com/app/id6796438083" aria-label="Download Zoink on the App Store">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
+      <span><small>Download on the</small><strong>App Store</strong></span>
+    </a>
 
-    <p class="note"><b>Why TestFlight?</b> Zoink is waiting on its App Store release. Early access gets you the same app now. When it launches, grab it from the App Store and your account carries over.</p>
-    <p class="note acid">Sign up with your <b>university email</b>. Payments are in test mode during early access, so no real money moves yet.</p>
+    <a href="https://apps.apple.com/app/id6796438083" tabindex="-1" aria-hidden="true"><img class="shot" src="assets/app-store-search-900.jpg" width="900" height="600" alt=""></a>
+
+    <p class="note acid">Sign up with your <b>university email</b>.</p>
 
     <ul class="pills" aria-label="Availability">
-      <li class="pill">iPhone only for now</li>
+      <li class="pill">iPhone</li>
       <li class="pill">Android coming soon</li>
     </ul>
     <p class="foot"><a href="mailto:zoinksupport@gmail.com">zoinksupport@gmail.com</a></p>
