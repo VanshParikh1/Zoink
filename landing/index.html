@@ -7,6 +7,7 @@
   <title>Zoink | Campus rentals with a held deposit</title>
   <meta name="description"
     content="Rent cameras, speakers, tools and more from students nearby, or lend yours and get paid. Owners set a deposit that is held on the renter's card, and both sides photo-confirm every handoff.">
+  <meta name="apple-itunes-app" content="app-id=6796438083">
   <link rel="canonical" href="https://zoink.vercel.app/">
   <meta name="theme-color" content="#040f0f">
 
@@ -1146,53 +1147,124 @@
       text-underline-offset: 3px;
     }
 
-    /* waitlist */
+    /* download */
 
-    .waitlist {
+    .download {
       display: grid;
       grid-template-columns: minmax(0, 0.9fr) minmax(360px, 1fr);
       gap: 28px;
-      align-items: start;
+      align-items: center;
       padding-bottom: 96px;
     }
 
-    .waitlist-copy {
-      position: sticky;
-      top: calc(var(--nav-h) + 34px);
-    }
-
-    .waitlist-copy .section-title {
+    .download-copy .section-title {
       margin-bottom: 18px;
     }
 
-    .waitlist-card {
-      padding: 18px;
+    .download-actions {
+      margin-top: 26px;
+    }
+
+    .download-note {
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .download-note a {
+      color: var(--forest);
+      font-weight: 950;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .download-card {
+      display: block;
+      padding: 10px;
       background: var(--ink);
       box-shadow: 12px 12px 0 var(--acid);
     }
 
-    .form-card-inner {
-      padding: 18px;
-      border-radius: 20px;
-      background: var(--paper);
-    }
-
-    .tally-frame {
+    .download-card img {
       display: block;
       width: 100%;
-      min-height: 420px;
-      border: 0;
+      height: auto;
+      border-radius: 20px;
     }
 
-    .form-fallback {
-      margin: 0;
-      font-weight: 800;
+    /* app store banner */
+
+    .app-banner {
+      padding-top: 8px;
+      padding-bottom: 8px;
     }
 
-    .form-fallback a {
-      color: var(--forest);
-      font-weight: 950;
-      text-decoration: underline;
+    .app-banner-link {
+      display: block;
+      overflow: hidden;
+      border: 2px solid var(--ink);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-hard);
+      transition: transform 150ms ease, box-shadow 150ms ease;
+    }
+
+    .app-banner-link:hover,
+    .app-banner-link:focus-visible {
+      transform: translate(4px, 4px);
+      box-shadow: 8px 8px 0 rgba(4, 15, 15, 0.92);
+    }
+
+    .app-banner-link img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* App Store badge (black, per Apple's marketing guidelines) */
+
+    .store-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 56px;
+      padding: 8px 20px 8px 14px;
+      border: 1.5px solid #a6a6a6;
+      border-radius: 13px;
+      background: #000;
+      color: #fff;
+      line-height: 1;
+      transition: transform 150ms ease;
+    }
+
+    .store-badge:hover,
+    .store-badge:focus-visible {
+      transform: translateY(-2px);
+    }
+
+    .store-badge-logo {
+      width: 30px;
+      height: 30px;
+      flex: none;
+    }
+
+    .store-badge-text {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+      text-align: left;
+    }
+
+    .store-badge-text small {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+
+    .store-badge-text strong {
+      font-size: 25px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
     }
 
     /* footer */
@@ -1277,7 +1349,7 @@
     .deposit-band,
     .lend-grid,
     .category-wall,
-    .waitlist {
+    .download {
       animation: riseIn 520ms ease both;
     }
 
@@ -1306,7 +1378,7 @@
     @media (max-width: 960px) {
 
       .hero,
-      .waitlist,
+      .download,
       .category-wall,
       .lend-grid {
         grid-template-columns: 1fr;
@@ -1317,7 +1389,7 @@
         padding-top: 52px;
       }
 
-      .waitlist-copy {
+      .download-copy {
         position: static;
       }
 
@@ -1420,17 +1492,18 @@
         grid-template-columns: 1fr;
       }
 
-      .waitlist {
+      .download {
         grid-template-columns: minmax(0, 1fr);
       }
 
-      .waitlist-card {
-        padding: 10px;
+      .download-card {
+        padding: 6px;
         box-shadow: 8px 8px 0 var(--acid);
       }
 
-      .form-card-inner {
-        padding: 12px;
+      .app-banner-link {
+        border-radius: var(--radius-lg);
+        box-shadow: 6px 6px 0 rgba(4, 15, 15, 0.92);
       }
 
       .footer-inner {
@@ -1478,7 +1551,7 @@
           <a href="#deposit">Deposits</a>
           <a href="#lend">Lend</a>
           <a href="#faq">FAQ</a>
-          <a class="button secondary" href="#waitlist">Join waitlist</a>
+          <a class="button secondary" href="https://apps.apple.com/app/id6796438083">Get the app</a>
         </div>
       </div>
     </nav>
@@ -1492,9 +1565,9 @@
             <strong>The owner's deposit is held on the renter's card until the item is back</strong>, and both sides
             confirm every handoff with photos.</p>
           <div class="hero-actions">
-            <a class="button dark" href="#waitlist">
-              Get early access
-              <svg class="i" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+            <a class="store-badge" href="https://apps.apple.com/app/id6796438083" aria-label="Download Zoink on the App Store">
+              <svg class="store-badge-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
+              <span class="store-badge-text"><small>Download on the</small><strong>App Store</strong></span>
             </a>
             <a class="button secondary" href="#how">
               <svg class="i" aria-hidden="true"><use href="#i-route"></use></svg>
@@ -1554,6 +1627,15 @@
             claim is opened.</div>
         </aside>
       </header>
+
+      <section class="shell app-banner" aria-label="Zoink on the App Store">
+        <a class="app-banner-link" href="https://apps.apple.com/app/id6796438083">
+          <img src="assets/app-store-header-1600.jpg"
+            srcset="assets/app-store-header-1600.jpg 1600w, assets/app-store-header-2400.jpg 2400w"
+            sizes="(max-width: 1240px) 100vw, 1200px" width="2400" height="1029" loading="lazy" decoding="async"
+            alt="Zoink on the App Store: two iPhones showing a Canon DSLR listing and the Zoink home screen, with the line Need it once? Zoink it.">
+        </a>
+      </section>
 
       <section class="shell" id="how" aria-labelledby="how-title">
         <div class="section-head">
@@ -1810,25 +1892,27 @@
         </div>
       </section>
 
-      <section class="shell waitlist" id="waitlist" aria-labelledby="waitlist-title">
-        <div class="waitlist-copy">
-          <p class="kicker">Early access</p>
-          <h2 class="section-title" id="waitlist-title">Get in before your campus does.</h2>
-          <p class="section-copy">Tell us where you study, whether you want to rent or lend first, and what you'd
-            actually Zoink. We use it to plan launch and to let you know when you can sign up.</p>
+      <section class="shell download" id="download" aria-labelledby="download-title">
+        <div class="download-copy">
+          <p class="kicker">Out now on iPhone</p>
+          <h2 class="section-title" id="download-title">Need it once? Get Zoink.</h2>
+          <p class="section-copy">Free on the App Store. Sign up with your university email, find something nearby,
+            and pick it up on campus.</p>
+          <div class="download-actions">
+            <a class="store-badge" href="https://apps.apple.com/app/id6796438083" aria-label="Download Zoink on the App Store">
+              <svg class="store-badge-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
+              <span class="store-badge-text"><small>Download on the</small><strong>App Store</strong></span>
+            </a>
+          </div>
+          <p class="download-note">On Android? It's on the way.
+            <a href="https://tally.so/r/obvBkV">Get a heads-up when it's out</a>.</p>
         </div>
 
-        <div class="card waitlist-card">
-          <div class="form-card-inner">
-            <iframe class="tally-frame" id="tallyFrame" title="Zoink waitlist form"
-              data-tally-src="https://tally.so/embed/obvBkV?alignLeft=1&amp;hideTitle=1&amp;transparentBackground=1&amp;dynamicHeight=1"
-              loading="lazy" width="100%" height="420"></iframe>
-            <noscript>
-              <p class="form-fallback">The form needs JavaScript. You can also <a href="https://tally.so/r/obvBkV">open
-                  the waitlist form directly</a>.</p>
-            </noscript>
-          </div>
-        </div>
+        <a class="card download-card" href="https://apps.apple.com/app/id6796438083" tabindex="-1" aria-hidden="true">
+          <img src="assets/app-store-search-900.jpg"
+            srcset="assets/app-store-search-900.jpg 900w, assets/app-store-search-1500.jpg 1500w"
+            sizes="(max-width: 960px) 100vw, 640px" width="1500" height="1000" loading="lazy" decoding="async" alt="">
+        </a>
       </section>
     </main>
 
@@ -1857,31 +1941,6 @@
   </div>
 
   <script>
-    // Waitlist: forward ?utm_* / ?ref from this page's URL into the Tally embed so sign-ups can be traced
-    // back to the post that drove them (Tally only records params that exist as hidden fields on the form).
-    (function () {
-      var frame = document.getElementById("tallyFrame");
-      var src = new URL(frame.dataset.tallySrc);
-      new URLSearchParams(window.location.search).forEach(function (value, key) {
-        if (/^utm_/.test(key) || key === "ref") src.searchParams.set(key, value);
-      });
-      frame.dataset.tallySrc = src.toString();
-
-      function loadEmbeds() {
-        if (typeof window.Tally !== "undefined") {
-          window.Tally.loadEmbeds();
-        } else {
-          frame.src = frame.dataset.tallySrc;
-        }
-      }
-
-      var script = document.createElement("script");
-      script.src = "https://tally.so/widgets/embed.js";
-      script.onload = loadEmbeds;
-      script.onerror = loadEmbeds;
-      document.body.appendChild(script);
-    })();
-
     // Earnings estimate: mirrors the commission in the Terms (section 10.3) and
     // packages/shared/src/commission.ts: 15% half-up, $2 minimum, capped at the rent.
     (function () {
