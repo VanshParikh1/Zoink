@@ -43,6 +43,7 @@
       --muted: #6d756d;
       --line: rgba(4, 15, 15, 0.14);
       --danger: #ff5a3d;
+      --app-green: #6dd832;
       --shadow-hard: 12px 12px 0 rgba(4, 15, 15, 0.92);
       --shadow-soft: 0 24px 80px rgba(4, 15, 15, 0.16);
       --radius-xl: 34px;
@@ -666,59 +667,440 @@
       box-shadow: 8px 8px 0 var(--ink);
     }
 
-    .steps {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 18px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
+    /* renting / lending guide */
 
-    .step-card {
-      padding: 24px;
-      min-height: 280px;
+    .flow-tabs {
+      width: fit-content;
       display: flex;
-      flex-direction: column;
-    }
-
-    .number {
-      width: 48px;
-      height: 48px;
-      display: grid;
-      place-items: center;
-      margin-bottom: 22px;
+      gap: 6px;
+      margin-bottom: 26px;
+      padding: 6px;
       border: 3px solid var(--ink);
-      border-radius: 50%;
-      background: var(--acid);
-      font-weight: 950;
+      border-radius: 999px;
+      background: var(--paper);
+      box-shadow: 5px 5px 0 var(--ink);
+      scroll-margin-top: calc(var(--nav-h) + 24px);
     }
 
-    .step-card h3 {
-      margin-bottom: 10px;
-      font-size: 24px;
-      line-height: 1;
+    .flow-tabs[hidden],
+    .flow[hidden] {
+      display: none;
+    }
+
+    .flow-tab {
+      min-height: 46px;
+      padding: 10px 26px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 17px;
+      font-weight: 950;
+      cursor: pointer;
+    }
+
+    .flow-tab[aria-selected="true"] {
+      background: var(--ink);
+      color: var(--app-green);
+    }
+
+    .flow {
+      margin-bottom: 40px;
+    }
+
+    .flow:last-child {
+      margin-bottom: 0;
+    }
+
+    .flow-title {
+      margin-bottom: 20px;
+      font-size: 26px;
+      line-height: 1.1;
       letter-spacing: -0.04em;
     }
 
-    .step-card p {
-      margin-bottom: 0;
-      color: var(--muted);
+    .flow-title span {
+      display: block;
+      margin-top: 6px;
+      color: var(--slate);
+      font-size: 17px;
       font-weight: 800;
+      letter-spacing: 0;
     }
 
-    .step-card.dark {
+    .flow-cards {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 30px 28px;
+      margin: 0;
+      padding: 6px 8px 12px 0;
+      list-style: none;
+    }
+
+    .flow-card {
+      flex: 0 0 calc((100% - 56px) / 3);
+      max-width: 360px;
+      padding: 20px;
+      border: 3px solid var(--ink);
+      border-radius: 22px;
+      background: var(--paper);
+      box-shadow: 6px 6px 0 var(--ink);
+      text-align: center;
+      transform: rotate(-1deg);
+    }
+
+    .flow-card:nth-child(even) {
+      transform: rotate(1deg);
+    }
+
+    .flow-card h4 {
+      margin: 0 0 10px;
+      font-size: 25px;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+    }
+
+    .flow-card p {
+      margin: 0;
+      color: var(--slate);
+      font-weight: 700;
+    }
+
+    .flow-card .flow-step {
+      margin: 16px 0 8px;
+      color: #1f702b;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* The app's mini screens (GuideVisual.tsx), same sizes and colours */
+
+    .gv {
+      min-height: 248px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px;
+      border: 2.5px solid var(--ink);
+      border-radius: 18px;
+      background: var(--cream);
+      text-align: left;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 17px;
+    }
+
+    .gv i {
+      display: block;
+      flex: none;
+    }
+
+    .gv-i {
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .gv-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gv-row.between {
+      justify-content: space-between;
+    }
+
+    .gv-row.ok {
+      color: #1f702b;
+    }
+
+    .gv-line {
+      border-radius: 999px;
+      background: var(--sand);
+    }
+
+    .gv-row>.gv-line {
+      flex-shrink: 1;
+    }
+
+    .gv-pill,
+    .gv-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: var(--app-green);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .gv-pill {
+      padding: 4px 10px;
+      font-size: 11px;
+      line-height: 14px;
+    }
+
+    .gv-btn {
+      flex: none;
+      height: 34px;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 950;
+    }
+
+    .gv-row>.gv-btn {
+      flex: 1;
+    }
+
+    .gv .ink {
+      background: var(--ink);
+      color: var(--app-green);
+    }
+
+    .gv .lime {
+      background: var(--acid-soft);
+    }
+
+    .gv .surface {
+      background: var(--paper);
+    }
+
+    .gv-cap {
+      color: #555d55;
+    }
+
+    .gv-total {
+      font-size: 14px;
+    }
+
+    .gv-price {
+      color: #1f702b;
+      font-size: 13px;
+    }
+
+    .gv .gv-divider {
+      height: 1.5px;
+      background: var(--line);
+    }
+
+    .gv-search,
+    .gv-field {
+      height: 34px;
+      display: flex;
+      flex: none;
+      align-items: center;
+      gap: 8px;
+      padding: 0 10px;
+      border: 2px solid var(--sand);
+      border-radius: 12px;
+      background: var(--paper);
+    }
+
+    .gv-search {
+      border-color: var(--ink);
+      border-radius: 999px;
+      color: #555d55;
+    }
+
+    .gv-row>.gv-field {
+      flex: 1;
+    }
+
+    .gv-item {
+      flex: 1;
+      display: grid;
+      gap: 6px;
+      padding: 6px;
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      background: var(--paper);
+    }
+
+    .gv-thumb {
+      height: 52px;
+      border-radius: 12px;
+      background: var(--sand);
+    }
+
+    .gv-day {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--sand);
+    }
+
+    .gv-day.edge,
+    .gv-day.mid {
+      border: 2px solid var(--ink);
+      background: var(--app-green);
+    }
+
+    .gv-day.mid {
+      background: var(--acid-soft);
+    }
+
+    .gv-avatar {
+      width: 32px;
+      height: 32px;
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      background: var(--sand);
+    }
+
+    .gv-person,
+    .gv-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gv-face {
+      position: relative;
+    }
+
+    .gv .gv-tap {
+      position: absolute;
+      right: -4px;
+      bottom: -4px;
+      width: 16px;
+      height: 16px;
+      display: grid;
+      place-items: center;
+      border: 1.5px solid var(--ink);
+      border-radius: 50%;
+      background: var(--paper);
+    }
+
+    .gv .gv-tap.on {
+      background: var(--app-green);
+    }
+
+    .gv-timer {
+      color: #1f702b;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      line-height: 14px;
+    }
+
+    .gv-photo {
+      width: 34px;
+      height: 34px;
+      flex: none;
+      border-radius: 8px;
+      background: var(--sand);
+    }
+
+    .gv-row.big .gv-photo {
+      width: 48px;
+      height: 48px;
+    }
+
+    .gv-photo.add {
+      display: grid;
+      place-items: center;
+      border: 2px dashed var(--ink);
+      background: var(--paper);
+    }
+
+    .gv-note {
+      min-width: 0;
+      flex: 1;
+      display: grid;
+      gap: 5px;
+    }
+
+    .gv-bubble-icon {
+      width: 40px;
+      height: 40px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      background: var(--app-green);
+    }
+
+    .gv-request {
+      display: grid;
+      gap: 10px;
+      padding: 10px;
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      background: var(--paper);
+    }
+
+    .gv-msg {
+      padding: 8px 10px;
+      border-radius: 14px;
+      font-size: 13px;
+    }
+
+    .gv-msg.them {
+      align-self: flex-start;
+      border: 1px solid var(--sand);
+      background: var(--paper);
+    }
+
+    .gv-msg.me {
+      align-self: flex-end;
       background: var(--ink);
       color: var(--paper);
     }
 
-    .step-card.dark p {
-      color: rgba(255, 249, 239, 0.78);
+    .gv-bar {
+      height: 16px;
+      overflow: hidden;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: var(--sand);
     }
 
-    .step-card.dark .number {
-      background: var(--paper);
-      color: var(--ink);
+    .gv-bar i {
+      width: 85%;
+      height: 100%;
+      background: var(--app-green);
+    }
+
+    .gv-swatch {
+      width: 10px;
+      height: 10px;
+      border: 1px solid var(--ink);
+      border-radius: 50%;
+      background: var(--app-green);
+    }
+
+    .gv-swatch.tan {
+      background: var(--sand);
+    }
+
+    /* Below three-up, the cards swipe like they do in the app */
+    @media (max-width: 1080px) {
+      .flow-cards {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        gap: 22px;
+        margin: 0 -18px;
+        padding: 10px 24px 18px;
+        overflow-x: auto;
+        scroll-padding: 24px;
+        scroll-snap-type: x mandatory;
+      }
+
+      .flow-card {
+        flex: 0 0 min(310px, 82vw);
+        scroll-snap-align: start;
+      }
     }
 
     /* deposit */
@@ -1317,7 +1699,6 @@
     }
 
     .hero>*,
-    .step-card,
     .deposit-band,
     .lend-grid,
     .category-wall,
@@ -1337,10 +1718,6 @@
     }
 
     @media (max-width: 1080px) {
-      .steps {
-        grid-template-columns: 1fr 1fr;
-      }
-
       .nav-links {
         gap: 14px;
         font-size: 15px;
@@ -1442,14 +1819,6 @@
         width: 100%;
       }
 
-      .steps {
-        grid-template-columns: 1fr;
-      }
-
-      .step-card {
-        min-height: 0;
-      }
-
       .deposit-band,
       .calc,
       .category-big {
@@ -1492,6 +1861,19 @@
 <body>
   <!-- Icons: Lucide (lucide-static v1.48.0, ISC licence), inlined -->
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position: absolute; width: 0; height: 0; overflow: hidden">
+    <symbol id="f-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></symbol>
+    <symbol id="f-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></symbol>
+    <symbol id="f-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></symbol>
+    <symbol id="f-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></symbol>
+    <symbol id="f-zap" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></symbol>
+    <symbol id="f-unlock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></symbol>
+    <symbol id="f-map-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></symbol>
+    <symbol id="f-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></symbol>
+    <symbol id="f-credit-card" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></symbol>
+    <symbol id="f-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></symbol>
+    <symbol id="f-check-circle" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></symbol>
+    <symbol id="f-chevron-left" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></symbol>
+    <symbol id="f-chevron-right" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></symbol>
     <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></symbol>
     <symbol id="i-camera" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /> <circle cx="12" cy="13" r="3" /></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
@@ -1523,7 +1905,7 @@
           <a href="#deposit">Deposits</a>
           <a href="#lend">Lend</a>
           <a href="#faq">FAQ</a>
-          <a class="button secondary" href="https://apps.apple.com/app/id6796438083">Get the app</a>
+          <a class="button secondary" href="https://apps.apple.com/ca/app/zoink/id6796438083">Get the app</a>
         </div>
       </div>
     </nav>
@@ -1537,7 +1919,7 @@
             <strong>The owner's deposit is held on the renter's card until the item is back</strong>, and both sides
             confirm every handoff with photos.</p>
           <div class="hero-actions">
-            <a class="store-badge" href="https://apps.apple.com/app/id6796438083" aria-label="Download Zoink on the App Store">
+            <a class="store-badge" href="https://apps.apple.com/ca/app/zoink/id6796438083" aria-label="Download Zoink on the App Store">
               <img src="assets/app-store-badge.svg" width="168" height="56" alt="">
             </a>
             <a class="button secondary" href="#how">
@@ -1600,7 +1982,7 @@
       </header>
 
       <section class="shell app-banner" aria-label="Zoink on the App Store">
-        <a class="app-banner-link" href="https://apps.apple.com/app/id6796438083">
+        <a class="app-banner-link" href="https://apps.apple.com/ca/app/zoink/id6796438083">
           <img src="assets/app-store-header-1600.jpg"
             srcset="assets/app-store-header-1600.jpg 1600w, assets/app-store-header-2400.jpg 2400w"
             sizes="(max-width: 1240px) 100vw, 1200px" width="2400" height="1029" loading="lazy" decoding="async"
@@ -1614,32 +1996,137 @@
           <p class="section-copy">Group-chat rentals have no answer for "who holds the money?" or "did the handoff
             actually happen?" Zoink does, at every step.</p>
         </div>
-        <ol class="steps">
-          <li class="card step-card">
-            <div class="number" aria-hidden="true">01</div>
-            <h3>Find it nearby.</h3>
-            <p>Browse by category and distance, then message the owner in the app to sort out dates and where
-              to meet, on campus or nearby.</p>
-          </li>
-          <li class="card step-card dark">
-            <div class="number" aria-hidden="true">02</div>
-            <h3>Request, then pay.</h3>
-            <p>Ask for up to 7 days, or up to 3 if the item has a deposit. Once the owner accepts, pay through Stripe.
-              Any deposit is held on your card.</p>
-          </li>
-          <li class="card step-card">
-            <div class="number" aria-hidden="true">03</div>
-            <h3>Zoink It at pickup.</h3>
-            <p>Take photos of the item, then both tap Zoink It within five minutes. Only then is the rent actually
-              charged.</p>
-          </li>
-          <li class="card step-card">
-            <div class="number" aria-hidden="true">04</div>
-            <h3>Return and release.</h3>
-            <p>Photos and Zoink It again at return. If nobody opens a claim within 24 hours, the deposit hold is
-              released and the owner is paid.</p>
-          </li>
-        </ol>
+        <!-- Same cards as the in-app guide: copy from frontend/src/config/howZoinkWorks.ts,
+             visuals from frontend/src/components/GuideVisual.tsx. Keep them in step. -->
+        <div class="flow-tabs" role="tablist" aria-label="Choose a guide" hidden>
+          <button class="flow-tab" type="button" role="tab" id="tab-renting" aria-controls="renting" aria-selected="true">Renting</button>
+          <button class="flow-tab" type="button" role="tab" id="tab-lending" aria-controls="lending" aria-selected="false" tabindex="-1">Lending</button>
+        </div>
+
+        <div class="flow" id="renting">
+          <h3 class="flow-title">How renting works <span>Borrow what you need from students nearby.</span></h3>
+          <ol class="flow-cards" tabindex="0" aria-label="How renting works, 5 steps">
+            <li class="flow-card">
+              <div class="gv" aria-hidden="true">
+                <div class="gv-search"><svg class="gv-i" width="14" height="14"><use href="#f-search"></use></svg><i class="gv-line" style="width:55%;height:8px"></i></div>
+                <div class="gv-row"><span class="gv-pill ink">All</span><span class="gv-pill surface">Cameras</span><span class="gv-pill surface">Tools</span></div>
+                <div class="gv-row"><div class="gv-item"><i class="gv-thumb"></i><i class="gv-line" style="width:80%;height:8px"></i><b class="gv-price">$12/day</b></div><div class="gv-item"><i class="gv-thumb"></i><i class="gv-line" style="width:80%;height:8px"></i><b class="gv-price">$8/day</b></div></div>
+              </div>
+              <p class="flow-step">Step 1 of 5</p>
+              <h4>Find it</h4>
+              <p>Browse what people near you have listed, or search by name or category. Each listing shows its photos, price per day, any deposit, and where to meet.</p>
+            </li>
+            <li class="flow-card">
+              <div class="gv" aria-hidden="true">
+                <div class="gv-row between"><i class="gv-line" style="width:40%;height:12px"></i><span class="gv-row"><svg class="gv-i" width="14" height="14"><use href="#f-chevron-left"></use></svg><svg class="gv-i" width="14" height="14"><use href="#f-chevron-right"></use></svg></span></div>
+                <div class="gv-row between"><i class="gv-day"></i><i class="gv-day"></i><i class="gv-day"></i><i class="gv-day"></i><i class="gv-day"></i><i class="gv-day"></i><i class="gv-day"></i></div>
+                <div class="gv-row between"><i class="gv-day"></i><i class="gv-day"></i><i class="gv-day edge"></i><i class="gv-day mid"></i><i class="gv-day edge"></i><i class="gv-day"></i><i class="gv-day"></i></div>
+                <div class="gv-row between"><i class="gv-day"></i><i class="gv-day"></i><i class="gv-day"></i><i class="gv-day"></i><i class="gv-day"></i><i class="gv-day"></i><i class="gv-day"></i></div>
+                <div class="gv-row between"><i class="gv-line" style="width:35%;height:8px"></i><b class="gv-price">3 days</b></div>
+                <span class="gv-btn">Send request</span>
+              </div>
+              <p class="flow-step">Step 2 of 5</p>
+              <h4>Request your dates</h4>
+              <p>Pick your dates (up to 7 days, or 3 if the item has a deposit) and send a request. The lender accepts or declines, and you can message them anytime.</p>
+            </li>
+            <li class="flow-card">
+              <div class="gv" aria-hidden="true">
+                <div class="gv-row between"><i class="gv-line" style="width:60%;height:9px"></i><i class="gv-line" style="width:44px;height:9px"></i></div>
+                <div class="gv-row between"><i class="gv-line" style="width:48%;height:9px"></i><i class="gv-line" style="width:44px;height:9px"></i></div>
+                <div class="gv-row between"><span class="gv-cap">Service fee</span><i class="gv-line" style="width:36px;height:9px"></i></div>
+                <i class="gv-divider"></i>
+                <div class="gv-row between"><b class="gv-total">Held now</b><span class="gv-pill lime"><svg class="gv-i" width="12" height="12"><use href="#f-lock"></use></svg>Charged at pickup</span></div>
+                <div class="gv-row between"><span class="gv-cap">Deposit</span><span class="gv-pill surface"><svg class="gv-i" width="12" height="12"><use href="#f-shield"></use></svg>Separate hold</span></div>
+                <span class="gv-btn ink">Pay</span>
+              </div>
+              <p class="flow-step">Step 3 of 5</p>
+              <h4>Pay in the app</h4>
+              <p>Once you're accepted, pay in the app. Your card is held for the rental price plus a 7.5% service fee ($1 minimum), and it's only charged at pickup. A deposit, if there is one, is a separate hold, not a charge.</p>
+            </li>
+            <li class="flow-card">
+              <div class="gv" aria-hidden="true">
+                <div class="gv-row between"><div class="gv-person"><span class="gv-face"><i class="gv-avatar"></i><i class="gv-tap on"><svg class="gv-i" width="10" height="10"><use href="#f-check"></use></svg></i></span><span class="gv-cap">Lender ✓</span></div><div class="gv-zone"><span class="gv-pill ink"><svg class="gv-i" width="12" height="12"><use href="#f-zap"></use></svg>Zoink It</span><span class="gv-timer">4:52 left</span></div><div class="gv-person"><span class="gv-face"><i class="gv-avatar lime"></i><i class="gv-tap"></i></span><span class="gv-cap">Renter…</span></div></div>
+                <i class="gv-divider"></i>
+                <div class="gv-row"><i class="gv-photo"></i><i class="gv-photo"></i><span class="gv-photo add"><svg class="gv-i" width="14" height="14"><use href="#f-camera"></use></svg></span><div class="gv-note"><i class="gv-line" style="width:100%;height:8px"></i><i class="gv-line" style="width:60%;height:8px"></i><span class="gv-cap">Lender adds photos</span></div></div>
+              </div>
+              <p class="flow-step">Step 4 of 5</p>
+              <h4>Zoink It at pickup</h4>
+              <p>Meet on campus or nearby. The lender adds 2–3 photos of the item, then you both tap Zoink It within 5 minutes. That's when your rent is charged.</p>
+            </li>
+            <li class="flow-card">
+              <div class="gv" aria-hidden="true">
+                <div class="gv-row between"><div class="gv-person"><span class="gv-face"><i class="gv-avatar"></i><i class="gv-tap on"><svg class="gv-i" width="10" height="10"><use href="#f-check"></use></svg></i></span><span class="gv-cap">Lender ✓</span></div><div class="gv-zone"><span class="gv-pill ink"><svg class="gv-i" width="12" height="12"><use href="#f-zap"></use></svg>Zoink It</span><span class="gv-timer">Both tapped</span></div><div class="gv-person"><span class="gv-face"><i class="gv-avatar lime"></i><i class="gv-tap on"><svg class="gv-i" width="10" height="10"><use href="#f-check"></use></svg></i></span><span class="gv-cap">Renter ✓</span></div></div>
+                <i class="gv-divider"></i>
+                <div class="gv-row"><i class="gv-photo"></i><i class="gv-photo"></i><span class="gv-photo add"><svg class="gv-i" width="14" height="14"><use href="#f-camera"></use></svg></span><div class="gv-note"><i class="gv-line" style="width:100%;height:8px"></i><i class="gv-line" style="width:60%;height:8px"></i><span class="gv-cap">Renter adds photos</span></div></div>
+                <span class="gv-pill wide"><svg class="gv-i" width="12" height="12"><use href="#f-unlock"></use></svg>Deposit released after 24h</span>
+              </div>
+              <p class="flow-step">Step 5 of 5</p>
+              <h4>Return it</h4>
+              <p>Meet again and Zoink It at return: this time you add the 2–3 photos and you both tap. Your deposit is released 24 hours later unless a problem is reported.</p>
+            </li>
+          </ol>
+        </div>
+
+        <div class="flow" id="lending">
+          <h3 class="flow-title">How lending works <span>Earn from things you already own.</span></h3>
+          <ol class="flow-cards" tabindex="0" aria-label="How lending works, 5 steps">
+            <li class="flow-card">
+              <div class="gv" aria-hidden="true">
+                <div class="gv-row big"><span class="gv-photo add"><svg class="gv-i" width="14" height="14"><use href="#f-camera"></use></svg></span><i class="gv-photo"></i><i class="gv-photo"></i><i class="gv-photo"></i></div>
+                <div class="gv-field"><i class="gv-line" style="width:60%;height:9px"></i></div>
+                <div class="gv-row"><div class="gv-field"><span class="gv-cap">$ / day</span></div><div class="gv-field"><span class="gv-cap">Deposit</span></div></div>
+                <div class="gv-row"><span class="gv-pill"><svg class="gv-i" width="12" height="12"><use href="#f-map-pin"></use></svg>On campus</span><span class="gv-pill surface">My area</span></div>
+              </div>
+              <p class="flow-step">Step 1 of 5</p>
+              <h4>List it</h4>
+              <p>Add up to 8 photos, a price per day (from $5) and an optional security deposit. Say where you'll meet: on campus or nearby.</p>
+            </li>
+            <li class="flow-card">
+              <div class="gv" aria-hidden="true">
+                <div class="gv-row"><span class="gv-bubble-icon"><svg class="gv-i" width="18" height="18"><use href="#f-credit-card"></use></svg></span><div class="gv-note"><i class="gv-line" style="width:70%;height:11px"></i><i class="gv-line" style="width:90%;height:8px"></i></div></div>
+                <div class="gv-field"><i class="gv-line" style="width:45%;height:9px"></i></div>
+                <div class="gv-field"><i class="gv-line" style="width:65%;height:9px"></i></div>
+                <span class="gv-btn">Set up payouts</span>
+                <div class="gv-row ok"><svg class="gv-i" width="14" height="14"><use href="#f-check-circle"></use></svg><span class="gv-cap">Ready to accept bookings</span></div>
+              </div>
+              <p class="flow-step">Step 2 of 5</p>
+              <h4>Set up payouts</h4>
+              <p>Connect Stripe once from your Profile. You need it before you can accept a booking, and it takes a few minutes.</p>
+            </li>
+            <li class="flow-card">
+              <div class="gv" aria-hidden="true">
+                <div class="gv-request"><div class="gv-row"><i class="gv-avatar lime"></i><div class="gv-note"><i class="gv-line" style="width:55%;height:10px"></i><i class="gv-line" style="width:80%;height:8px"></i></div><span class="gv-pill lime">New</span></div><div class="gv-row"><span class="gv-btn surface">Decline</span><span class="gv-btn">Accept</span></div></div>
+                <div class="gv-msg them"><i class="gv-line" style="width:120px;height:8px"></i></div>
+                <div class="gv-msg me">Library at 3?</div>
+              </div>
+              <p class="flow-step">Step 3 of 5</p>
+              <h4>Accept requests</h4>
+              <p>Requests land under Requests. Accept the ones that work for you, then agree on a time and spot in messages.</p>
+            </li>
+            <li class="flow-card">
+              <div class="gv" aria-hidden="true">
+                <div class="gv-row between"><div class="gv-person"><span class="gv-face"><i class="gv-avatar"></i><i class="gv-tap on"><svg class="gv-i" width="10" height="10"><use href="#f-check"></use></svg></i></span><span class="gv-cap">Lender ✓</span></div><div class="gv-zone"><span class="gv-pill ink"><svg class="gv-i" width="12" height="12"><use href="#f-zap"></use></svg>Zoink It</span><span class="gv-timer">4:52 left</span></div><div class="gv-person"><span class="gv-face"><i class="gv-avatar lime"></i><i class="gv-tap"></i></span><span class="gv-cap">Renter…</span></div></div>
+                <i class="gv-divider"></i>
+                <div class="gv-row"><i class="gv-photo"></i><i class="gv-photo"></i><span class="gv-photo add"><svg class="gv-i" width="14" height="14"><use href="#f-camera"></use></svg></span><div class="gv-note"><i class="gv-line" style="width:100%;height:8px"></i><i class="gv-line" style="width:60%;height:8px"></i><span class="gv-cap">Lender adds photos</span></div></div>
+              </div>
+              <p class="flow-step">Step 4 of 5</p>
+              <h4>Zoink It at pickup and return</h4>
+              <p>At pickup you add 2–3 photos of the item; at return the renter does. Each time, you both tap Zoink It within 5 minutes. The photos are your record if anything goes wrong.</p>
+            </li>
+            <li class="flow-card">
+              <div class="gv" aria-hidden="true">
+                <span class="gv-cap">Rental price</span>
+                <div class="gv-bar"><i></i></div>
+                <div class="gv-row between"><span class="gv-row"><i class="gv-swatch"></i><span class="gv-cap">You keep</span></span><span class="gv-row"><i class="gv-swatch tan"></i><span class="gv-cap">Zoink 15%</span></span></div>
+                <i class="gv-divider"></i>
+                <div class="gv-row between"><i class="gv-line" style="width:30%;height:12px"></i><span class="gv-pill lime"><svg class="gv-i" width="12" height="12"><use href="#f-clock"></use></svg>Paid out after 24h</span></div>
+              </div>
+              <p class="flow-step">Step 5 of 5</p>
+              <h4>Get paid</h4>
+              <p>Zoink keeps 15% of the rental price ($2 minimum). The rest is paid out 24 hours after the return, and you have those 24 hours to report a problem.</p>
+            </li>
+          </ol>
+        </div>
       </section>
 
       <section class="shell" id="deposit" aria-labelledby="deposit-title">
@@ -1872,7 +2359,7 @@
           <p class="section-copy">Free on the App Store. Sign up with your university email, find something nearby,
             and pick it up on campus.</p>
           <div class="download-actions">
-            <a class="store-badge" href="https://apps.apple.com/app/id6796438083" aria-label="Download Zoink on the App Store">
+            <a class="store-badge" href="https://apps.apple.com/ca/app/zoink/id6796438083" aria-label="Download Zoink on the App Store">
               <img src="assets/app-store-badge.svg" width="168" height="56" alt="">
             </a>
           </div>
@@ -1880,7 +2367,7 @@
             <a href="https://tally.so/r/obvBkV">Get a heads-up when it's out</a>.</p>
         </div>
 
-        <a class="card download-card" href="https://apps.apple.com/app/id6796438083" tabindex="-1" aria-hidden="true">
+        <a class="card download-card" href="https://apps.apple.com/ca/app/zoink/id6796438083" tabindex="-1" aria-hidden="true">
           <img src="assets/app-store-search-900.jpg"
             srcset="assets/app-store-search-900.jpg 900w, assets/app-store-search-1500.jpg 1500w"
             sizes="(max-width: 960px) 100vw, 640px" width="1500" height="1000" loading="lazy" decoding="async" alt="">
@@ -1913,6 +2400,47 @@
   </div>
 
   <script>
+    // Renting / Lending guide tabs. Without JS both guides simply show one after the other.
+    (function () {
+      var list = document.querySelector(".flow-tabs");
+      var tabs = Array.prototype.slice.call(list.querySelectorAll("[role=tab]"));
+
+      function select(tab) {
+        tabs.forEach(function (t) {
+          var on = t === tab;
+          var panel = document.getElementById(t.getAttribute("aria-controls"));
+          t.setAttribute("aria-selected", String(on));
+          t.tabIndex = on ? 0 : -1;
+          panel.hidden = !on;
+          panel.setAttribute("role", "tabpanel");
+          panel.setAttribute("aria-labelledby", t.id);
+        });
+      }
+
+      tabs.forEach(function (tab, i) {
+        tab.addEventListener("click", function () { select(tab); });
+        tab.addEventListener("keydown", function (e) {
+          if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+          var next = tabs[(i + 1) % tabs.length];
+          select(next);
+          next.focus();
+        });
+      });
+
+      // Links to #lending or #renting (from this page or elsewhere) open that guide.
+      function fromHash() {
+        var tab = document.getElementById("tab-" + location.hash.slice(1));
+        if (!tab || tabs.indexOf(tab) < 0) return false;
+        select(tab);
+        list.scrollIntoView();
+        return true;
+      }
+
+      list.hidden = false;
+      if (!fromHash()) select(tabs[0]);
+      window.addEventListener("hashchange", fromHash);
+    })();
+
     // Earnings estimate: mirrors the commission in the Terms (section 10.3) and
     // packages/shared/src/commission.ts: 15% half-up, $2 minimum, capped at the rent.
     (function () {
