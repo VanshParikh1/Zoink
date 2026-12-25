@@ -54,6 +54,7 @@ import {
   purgeUnverifiedAccounts,
 } from './services/cleanupJob'
 import { linkCapturedDeposits, reconcileStripePayments } from './services/reconciliationJob'
+import { logMetricsSnapshot } from './services/metricsSnapshot'
 import { errorHandler } from './middleware/errorHandler'
 import { globalLimiter, payoutStatusLimiter } from './middleware/rateLimiter'
 import { createShutdown, InFlight } from './utils/shutdown'
@@ -215,6 +216,15 @@ if (process.env.NODE_ENV !== 'test') {
     }
   })))
 
+  // The owner's dashboard reads the newest of these from the last hour of logs.
+  cronTasks.push(cron.schedule('5,20,35,50 * * * *', () => inFlightJobs.run(async () => {
+    try {
+      await logMetricsSnapshot()
+    } catch (error) {
+      console.error('Metrics snapshot failed:', error)
+    }
+  })))
+
   // Retention sweeps (privacy.md §7) — not time-critical the way a payout or
   // deposit release is, so once a day is plenty. See cleanupJob.ts's
   // "Retention sweeps" section for what each one does and deliberately
@@ -230,7 +240,7 @@ if (process.env.NODE_ENV !== 'test') {
     }
   })))
 
-  console.log('Scheduled cleanup job every 15 minutes, reconciliation job every hour, and retention sweep daily at 3am.')
+  console.log('Scheduled cleanup job every 15 minutes, reconciliation job every hour, metrics snapshot every 15 minutes, and retention sweep daily at 3am.')
 }
 
 // Don't start the HTTP server when running under the test suite — supertest
