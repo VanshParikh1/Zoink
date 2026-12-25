@@ -3,8 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Get Zoink | Early access</title>
-  <meta name="description" content="Rent what you need from students on your campus. Join Zoink early access.">
+  <title>Get Zoink | Download on the App Store</title>
+  <meta name="description" content="Rent what you need from students on your campus. Download Zoink free on the App Store.">
+  <meta name="apple-itunes-app" content="app-id=6796438083">
+  <link rel="canonical" href="https://zoink.vercel.app/get.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Zoink">
+  <meta property="og:url" content="https://zoink.vercel.app/get.html">
+  <meta property="og:title" content="Get Zoink on the App Store">
+  <meta property="og:description" content="Need it once? Zoink it. Rent from students on your campus.">
+  <meta property="og:image" content="https://zoink.vercel.app/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#f4ede1">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
@@ -239,6 +250,11 @@
     .foot a { color: var(--forest); text-decoration: underline; text-underline-offset: 2px; }
     .foot a:hover, .foot a:focus-visible { color: var(--ink); }
 
+    /* Apple's official App Store badge artwork. Don't recolour or redraw it. */
+    .store-badge { display: inline-block; margin: 8px 0 4px; border-radius: 10px; }
+    .store-badge img { width: auto; height: 60px; }
+    .shot { display: block; width: 100%; height: auto; margin: 22px 0 18px; border: 2px solid var(--ink); border-radius: 22px; }
+
     @media (prefers-reduced-motion: reduce) {
       .button { transition: none; }
     }
@@ -257,38 +273,21 @@
       </svg>
     </a>
 
-    <p class="kicker">Early access</p>
+    <p class="kicker">Out now on iPhone</p>
     <h1>Don't buy it. <span class="marker">Zoink it.</span></h1>
-    <p class="lead">Rent cameras, speakers, tools and more from <strong>verified students on your campus</strong>. Get in early, before the App Store launch.</p>
+    <p class="lead">Rent cameras, speakers, tools and more from <strong>verified students on your campus</strong>. Free on the App Store.</p>
 
-    <ol class="steps">
-      <li class="step">
-        <span class="number">1</span>
-        <div class="step-body">
-          <h2>Get TestFlight</h2>
-          <p>Apple's official app for trying apps before they launch. Free, takes 10 seconds.</p>
-          <a class="button secondary" href="https://apps.apple.com/app/testflight/id899247664">Install TestFlight</a>
-        </div>
-      </li>
-      <li class="step dark">
-        <span class="number">2</span>
-        <div class="step-body">
-          <h2>Join Zoink</h2>
-          <p>Come back here and tap below, then tap <b>Accept</b> and <b>Install</b>.</p>
-          <a class="button" href="https://testflight.apple.com/join/vVTe7zv3">
-            Join Zoink early access
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </a>
-        </div>
-      </li>
-    </ol>
+    <a class="store-badge" href="https://apps.apple.com/app/id6796438083" aria-label="Download Zoink on the App Store">
+      <img src="assets/app-store-badge.svg" width="180" height="60" alt="">
+    </a>
 
-    <p class="note"><b>Why TestFlight?</b> Zoink is waiting on its App Store release. Early access gets you the same app now. When it launches, grab it from the App Store and your account carries over.</p>
-    <p class="note acid">Sign up with your <b>university email</b>. Payments are in test mode during early access, so no real money moves yet.</p>
+    <a href="https://apps.apple.com/app/id6796438083" tabindex="-1" aria-hidden="true"><img class="shot" src="assets/app-store-search-900.jpg" width="900" height="600" alt=""></a>
+
+    <p class="note acid">Sign up with your <b>university email</b>.</p>
 
     <ul class="pills" aria-label="Availability">
-      <li class="pill">iPhone only for now</li>
-      <li class="pill">Android coming soon</li>
+      <li class="pill">iPhone</li>
+      <li class="pill"><a href="https://tally.so/r/obvBkV">Android: tell me when it's out</a></li>
     </ul>
     <p class="foot"><a href="mailto:zoinksupport@gmail.com">zoinksupport@gmail.com</a></p>
   </main>
