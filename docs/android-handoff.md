@@ -76,6 +76,8 @@ On Windows (found 2026-10-29), three things stop that from working as written:
 
 The emulator only needs x86_64: `cd android; .\gradlew.bat app:assembleRelease -PreactNativeArchitectures=x86_64`, then `adb install -r app\build\outputs\apk\release\app-release.apk`, cuts the first native build to about a quarter.
 
+Local builds like this one use the package `com.zoink.app`. The Google Play build is `com.zoinkit.app`, selected by `EAS_BUILD_PLATFORM=android` (EAS sets it on its builders; set it yourself in the shell for `eas build` and `eas update` with `--platform android`, never for iOS). The switch exists because the iOS runtime fingerprint also covers `android.package`.
+
 Useful while checking:
 
 ```powershell
