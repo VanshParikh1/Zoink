@@ -39,7 +39,13 @@ module.exports = {
         foregroundImage: "./assets/logo.png",
       },
       predictiveBackGestureEnabled: false,
-      package: "com.zoink.app",
+      // Google Play has Zoink as com.zoinkit.app (someone else holds
+      // com.zoink.app there). The iOS runtime fingerprint also covers this
+      // field, so changing it for every platform would cut App Store users off
+      // from over-the-air updates. EAS sets EAS_BUILD_PLATFORM on its builders;
+      // set it yourself for local Android EAS commands (docs/launch-checklist.md).
+      package:
+        process.env.EAS_BUILD_PLATFORM === "android" ? "com.zoinkit.app" : "com.zoink.app",
       // EAS Build only uploads git-tracked files, so the real credential can't
       // live at this path in CI. In EAS builds this comes from the
       // GOOGLE_SERVICES_JSON file-type environment variable (see

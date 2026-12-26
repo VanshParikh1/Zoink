@@ -60,8 +60,10 @@ eas build --platform ios --profile production
 ```
 ```bash
 cd frontend
-eas build --platform android --profile production
+EAS_BUILD_PLATFORM=android eas build --platform android --profile production   # the variable selects com.zoinkit.app
 ```
+
+Set `EAS_BUILD_PLATFORM=android` for every local Android EAS command, `eas update --platform android` included: it selects the Play package `com.zoinkit.app` in `app.config.js`. Never set it for iOS commands. Before the first Android build, add an Android app `com.zoinkit.app` to the existing Firebase project and put its `google-services.json` in the `GOOGLE_SERVICES_JSON` EAS file variable (production), or the build fails.
 
 `EXPO_PUBLIC_DEMO_MODE` is already `false` in the production profile. Don't set `EXPO_PUBLIC_QA_TOOLS` for store builds.
 
@@ -80,7 +82,7 @@ eas build --platform android --profile production
 
 ## 6. Android: Google Play (start the closed test ASAP: it takes 14 days)
 
-1. Play Console: create the app (`com.zoink.app`), default language en-CA, free, app.
+1. Play Console: create the app (`com.zoinkit.app`; done 2026-12-25, `com.zoink.app` was taken), default language en-CA, free, app.
 2. **Closed testing track with at least 12 testers, opted in for 14 consecutive days.** Required for new personal developer accounts before you can apply for production. **Start this first**: upload the production AAB to the closed track, add testers by email list, share the opt-in link.
 3. Main store listing: from `docs/store/play-listing.md` (short + full description, category, contact, graphics).
 4. App content: privacy policy URL, ads (none), app access (reviewer login), target audience 18+, content rating (IARC answers in `play-listing.md`), Data safety (`docs/store/play-data-safety.md`), financial features, government app (no).
