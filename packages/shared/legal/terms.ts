@@ -7,7 +7,7 @@ export const TERMS_VERSION = '1.1'
 export const TERMS_TEXT = `# Zoink — Terms of Service
 
 **Effective date:** September 8, 2026
-**Last updated:** December 10, 2026
+**Last updated:** December 30, 2026
 
 ---
 
@@ -142,7 +142,7 @@ The service fee is charged on the rental price only. It is **never** charged on 
 
 If a booking is cancelled or refunded in full, the service fee is refunded in full. If a rental payment is refunded in part (for example, after a dispute), the same share of the service fee is refunded with it.
 
-Separately, if the Owner set one, a **security deposit** in the amount set by the Owner is authorized (held) against the Renter's payment method when the Renter pays. A deposit hold is not a charge, but it does reduce your available credit until it is released. Because a card hold only lasts a limited time, a booking with a security deposit can be **at most 3 days** long, and the Renter can pay for it **no earlier than 24 hours before the rental starts**. The handoff at pickup cannot go ahead until the Renter's payment, including any deposit hold, has gone through.
+Separately, if the Owner set one, a **security deposit** in the amount set by the Owner is authorized (held) against the Renter's payment method when the Renter pays. A deposit hold is not a charge, but it does reduce your available credit until it is released. Because a card hold only lasts a limited time, a booking with a security deposit can be **at most 3 days** long, and the Renter can pay for it **starting at 12:00 a.m. (Toronto time) on the day the rental starts**, not before. The handoff at pickup cannot go ahead until the Renter's payment, including any deposit hold, has gone through.
 
 ### 10.3 What an Owner receives — the commission
 

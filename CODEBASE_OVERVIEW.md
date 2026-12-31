@@ -29,7 +29,7 @@ The repository has four areas:
 | Frontend notifications | `expo-notifications` |
 | Frontend payments | `@stripe/stripe-react-native` (pinned `0.62.0`), Stripe PaymentSheet |
 | Frontend styling | React Native `StyleSheet` + a shared neobrutalist theme in `frontend/src/theme/colors.ts` (type scale, radius scale, hard "block" shadow), `expo-linear-gradient`, `expo-blur` |
-| Frontend gestures/animation | `react-native-gesture-handler`, `react-native-reanimated` + `react-native-worklets`, `react-native-zoom-toolkit` — versions pinned to Expo SDK 54's compatible set; see README "Native dependency versions" |
+| Frontend gestures/animation | `react-native-gesture-handler`, `react-native-reanimated` + `react-native-worklets`, `react-native-zoom-toolkit` — versions pinned to Expo SDK 54's compatible set; see `docs/engineering-reference.md` "Native dependency versions" |
 | Frontend error tracking | `@sentry/react-native`, initialized in `App.tsx` (DSN-only) |
 | Backend API | Node.js, Express 5, TypeScript |
 | Backend auth | JWT (`jsonwebtoken`), bcrypt (`bcryptjs`) |
@@ -93,7 +93,7 @@ Generated/dependency folders (`node_modules`, `dist`, `.expo`, `packages/shared/
 | File | What It Does |
 |---|---|
 | `.gitignore` | Ignores `node_modules`, `dist/`, `build/`, `packages/shared/generated/`, `.expo/`, and env files: `backend/.env`, `backend/.env.test`, `frontend/.env`, `.env.local`, `.env.production`. Also `.claude/launch.json` and `backend/prisma/migrations/migration_lock.toml`. |
-| `README.md` | Product status, setup, booking lifecycle, payments/handoff/disputes, env vars, roadmap. |
+| `README.md` | Public overview: status, how it works, stack, local setup, tests. Details are in `docs/engineering-reference.md`. |
 | `CODEBASE_OVERVIEW.md` | This document. |
 | `PRODUCT.md` | Product narrative / positioning. |
 | `ZOINK_PUNCHLIST.md` | Running punchlist of pre-launch items. |
@@ -252,7 +252,7 @@ Generated/dependency folders (`node_modules`, `dist`, `.expo`, `packages/shared/
 | `frontend/tsconfig.json` | Extends Expo's base, strict. |
 | `frontend/app.config.js` | Dynamic Expo config (converted from `app.json` so `android.googleServicesFile` can read the `GOOGLE_SERVICES_JSON` EAS file-env-var — see `claude/playstore-prep-status.md`): scheme `zoink`, iOS bundle id `com.zoink.app`, Android package `com.zoinkit.app` on EAS Android builds (when `EAS_BUILD_PLATFORM=android`; see `docs/android-handoff.md`), light UI, plugins for secure store, notifications, image picker, **`expo-location`** (with usage-description strings), Stripe (`merchantIdentifier`, Google Pay), and `expo-font`. Android `RECORD_AUDIO` permission (camera). EAS `projectId`, owner `zoinkit`. Requires a native rebuild to take effect. |
 | `frontend/eas.json` | Build profiles `development` / `preview` / `production`; `submit.production.ios.ascAppId`. |
-| `frontend/metro.config.js` | `resolver.disableHierarchicalLookup = true` + flat `nodeModulesPaths` (monorepo hygiene — see README's native-deps note). |
+| `frontend/metro.config.js` | `resolver.disableHierarchicalLookup = true` + flat `nodeModulesPaths` (monorepo hygiene — see docs/engineering-reference.md's native-deps note). |
 | `frontend/index.ts` | Registers `App` as the Expo root. |
 | `frontend/App.tsx` | Initializes Sentry (`EXPO_PUBLIC_SENTRY_DSN`), wraps the tree in `GestureHandlerRootView` → `SafeAreaProvider` → `StripeProvider` (`urlScheme: "zoink"`) → `AuthProvider` → `Navigation`. |
 | `frontend/src/config/demoMode.ts` | `DEMO_MODE = EXPO_PUBLIC_DEMO_MODE?.toLowerCase() === 'true'` (case-insensitive now), `DEMO_TOKEN`, `DEMO_USER` (includes `role: 'USER'`). |
@@ -639,7 +639,7 @@ No lint/format scripts are configured.
 | Rate-limit store | `express-rate-limit`'s in-memory store only enforces per-process; multi-instance deployment needs a shared store (e.g. `rate-limit-redis`). |
 | `trust proxy 1` | Correct for exactly one proxy hop; revisit when the deployment topology (CDN + LB chains) is chosen. |
 | Sentry source maps | DSN-only crash capture on both sides; source-map upload is not configured. |
-| Native build / release | Production EAS builds verified on iOS + Android; TestFlight submission not yet confirmed. `@stripe/stripe-react-native` pinned at `0.62.0` for the Expo SDK 54 Kotlin ceiling — see README. |
+| Native build / release | Production EAS builds verified on iOS + Android; iOS 1.0.1 is live on the App Store. `@stripe/stripe-react-native` pinned at `0.62.0` for the Expo SDK 54 Kotlin ceiling — see `docs/engineering-reference.md`. |
 | Cancellation fees | `calculateCancellationFeeCents()` short-circuits to `return 0` (launch decision); the tiered logic is retained but unreachable, for a future owner opt-in toggle that has no schema field yet. Integration fee assertions are skipped, not deleted. |
 | Sales tax | Not charged (D-2); no tax line anywhere. The `hstAmount` column is kept only as the record of pre-D-2 bookings. |
 | Renter service fee | 7.5% of the rental price, $1 minimum, on top of the rent; never on deposits or the commission. Zoink keeps commission + service fee (charge − refunds − transfer; no `application_fee_amount`, separate charges and transfers). |
